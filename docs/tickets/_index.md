@@ -4,6 +4,7 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-223](software-engineer/SE-223-fix-demo-notifications-pagination.md) | Fix Error `Cannot read properties of undefined (reading 'total')` di Notifikasi Demo | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-222](software-engineer/SE-222-content-only-lazy-route-loader.md) | Revisi Lazy Loader di Bagian Content Saja (Full Page Hanya Saat Load Awal) | SE | design-change | done | P1 | SE-221 | 2026-12-18 |
 | [SE-221](software-engineer/SE-221-fix-suspense-transition-freeze.md) | Fix Lazy Loader Tidak Muncul Saat Navigasi Sidebar (`Suspense key={pathname}`) | SE | bug | done | P1 | SE-220 | 2026-12-18 |
 | [SE-220](software-engineer/SE-220-fullscreen-lazy-route-loader.md) | Loading Layar Penuh (`FullscreenPageLoader`) Saat Memuat Lazy Route | SE | design-change | done | P2 | SE-219 | 2026-12-18 |
