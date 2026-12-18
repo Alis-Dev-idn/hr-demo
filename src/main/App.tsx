@@ -6,7 +6,6 @@ import {
   Outlet,
   Route,
   RouterProvider,
-  useLocation,
 } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -79,10 +78,9 @@ const UserDetailPage = lazyPage(() => import('./pages/users/UserDetailPage'), 'U
 const UsersPage = lazyPage(() => import('./pages/users/UsersPage'), 'UsersPage');
 
 function RootLayout() {
-  const { pathname } = useLocation();
   return (
     <UnsavedChangesProvider>
-      <Suspense key={pathname} fallback={<FullscreenPageLoader />}>
+      <Suspense fallback={<FullscreenPageLoader />}>
         <Outlet />
       </Suspense>
       <UnsavedChangesBlocker />
