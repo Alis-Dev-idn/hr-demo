@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MapPin, RefreshCw } from 'lucide-react';
-import { Badge, Button, Card, Select, Skeleton } from '../../components/atoms';
+import { MapPin } from 'lucide-react';
+import { Badge, Card, Select, Skeleton } from '../../components/atoms';
 import { AlertBanner, EmptyState, Pagination, SearchInput, Tabs } from '../../components/molecules';
-import { RegionSyncModal } from './RegionSyncModal';
 import {
   browseRegionsApi,
   getRegionsStatusApi,
@@ -16,7 +15,7 @@ interface RegionMasterTabProps {
   canUpdate: boolean;
 }
 
-export function RegionMasterTab({ canUpdate }: RegionMasterTabProps) {
+export function RegionMasterTab({ canUpdate: _canUpdate }: RegionMasterTabProps) {
   const [cluster, setCluster] = useState<ClusterLevel>('province');
   const [status, setStatus] = useState<RegionsStatusDto | null>(null);
   const [items, setItems] = useState<MasterRegionDto[]>([]);
@@ -33,7 +32,6 @@ export function RegionMasterTab({ canUpdate }: RegionMasterTabProps) {
   const [filterDist, setFilterDist] = useState('');
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ variant: 'success' | 'error'; message: string } | null>(null);
 
   const loadBase = useCallback(async () => {
@@ -126,17 +124,6 @@ export function RegionMasterTab({ canUpdate }: RegionMasterTabProps) {
             <Badge variant="primary">Desa/Kelurahan: {status?.villages?.toLocaleString('id-ID') ?? '—'}</Badge>
             <Badge variant="tertiary">Kode Pos: {status?.withPostalCode?.toLocaleString('id-ID') ?? '—'}</Badge>
           </div>
-          {canUpdate ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsSyncModalOpen(true)}
-            >
-              <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-              Sinkronkan Wilayah
-            </Button>
-          ) : null}
         </div>
       </Card>
 
@@ -272,25 +259,6 @@ export function RegionMasterTab({ canUpdate }: RegionMasterTabProps) {
           </>
         )}
       </Card>
-
-      <RegionSyncModal
-        isOpen={isSyncModalOpen}
-        defaultWilayahUrl={status?.defaultWilayahSqlUrl}
-        defaultKodeposUrl={status?.defaultKodeposSqlUrl}
-        onClose={() => setIsSyncModalOpen(false)}
-        onSynced={async (st) => {
-          if (st) setStatus(st);
-          await loadBase();
-          await loadRows();
-          if (st) {
-            setFeedback({
-              variant: 'success',
-              message: `Sinkronisasi cluster wilayah selesai (${st.provinces} provinsi, ${st.regencies} kab/kota, ${st.districts} kecamatan, ${st.villages.toLocaleString('id-ID')} desa, ${st.withPostalCode.toLocaleString('id-ID')} kode pos).`,
-            });
-          }
-        }}
-        onError={(msg) => setFeedback({ variant: 'error', message: msg })}
-      />
     </div>
   );
 }
