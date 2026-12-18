@@ -18,7 +18,6 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const primaryRole = user?.roles[0];
@@ -89,7 +88,6 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
 
   useEffect(() => {
     setIsMenuOpen(false);
-    setIsMobileSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -112,21 +110,7 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-surface/90 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
-      {isMobileSearchOpen ? (
-        <div className="flex w-full items-center rounded-full bg-primary px-2.5 py-1.5 text-white shadow-md shadow-primary/15 sm:hidden">
-          <GlobalMenuSearch
-            user={user}
-            isMobileExpanded
-            onMobileCollapse={() => setIsMobileSearchOpen(false)}
-          />
-        </div>
-      ) : null}
-
-      <div
-        className={`min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${
-          isMobileSearchOpen ? 'hidden sm:flex' : 'flex'
-        }`}
-      >
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onOpenMenu}
@@ -143,16 +127,8 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
         </div>
       </div>
 
-      <div
-        className={`shrink-0 items-center gap-2 rounded-full bg-primary px-2.5 py-1.5 text-white shadow-md shadow-primary/15 sm:gap-4 sm:px-5 sm:py-2 ${
-          isMobileSearchOpen ? 'hidden sm:flex' : 'flex'
-        }`}
-      >
-        <GlobalMenuSearch
-          user={user}
-          isMobileExpanded={false}
-          onMobileExpand={() => setIsMobileSearchOpen(true)}
-        />
+      <div className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-2.5 py-1.5 text-white shadow-md shadow-primary/15 sm:gap-4 sm:px-5 sm:py-2">
+        <GlobalMenuSearch user={user} />
 
         <span className="h-6 w-px bg-white/20" aria-hidden="true" />
 
