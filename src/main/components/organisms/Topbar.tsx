@@ -18,6 +18,7 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const primaryRole = user?.roles[0];
@@ -88,6 +89,7 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
 
   useEffect(() => {
     setIsMenuOpen(false);
+    setIsMobileSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -110,25 +112,47 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-surface/90 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      {isMobileSearchOpen ? (
+        <div className="flex w-full items-center rounded-full bg-primary px-2.5 py-1.5 text-white shadow-md shadow-primary/15 sm:hidden">
+          <GlobalMenuSearch
+            user={user}
+            isMobileExpanded
+            onMobileCollapse={() => setIsMobileSearchOpen(false)}
+          />
+        </div>
+      ) : null}
+
+      <div
+        className={`min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${
+          isMobileSearchOpen ? 'hidden sm:flex' : 'flex'
+        }`}
+      >
         <button
           type="button"
           onClick={onOpenMenu}
           aria-label={t.common.menu}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-white text-primary shadow-sm transition-colors hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-white text-primary shadow-sm transition-colors hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:h-11 sm:w-11 lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <div className="min-w-0">
-          <h1 className="truncate font-display text-lg font-bold tracking-tight text-neutral sm:text-xl lg:text-3xl">
+          <h1 className="truncate font-display text-base font-bold tracking-tight text-neutral sm:text-xl lg:text-3xl">
             {pageHeading}
           </h1>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 rounded-full bg-primary px-3.5 py-2 text-white shadow-md shadow-primary/15 sm:gap-4 sm:px-5">
-        <GlobalMenuSearch user={user} />
+      <div
+        className={`shrink-0 items-center gap-2 rounded-full bg-primary px-2.5 py-1.5 text-white shadow-md shadow-primary/15 sm:gap-4 sm:px-5 sm:py-2 ${
+          isMobileSearchOpen ? 'hidden sm:flex' : 'flex'
+        }`}
+      >
+        <GlobalMenuSearch
+          user={user}
+          isMobileExpanded={false}
+          onMobileExpand={() => setIsMobileSearchOpen(true)}
+        />
 
         <span className="h-6 w-px bg-white/20" aria-hidden="true" />
 
