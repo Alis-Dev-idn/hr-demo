@@ -515,10 +515,26 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     save();
     return { ok: true };
   });
-  registerDemoRoute('GET', '/attendance/shift-assignments/me', ({ db }) => ({
-    items: db.shiftAssignments.slice(0, 1),
-    shift: db.shifts[0] ?? null,
-  }));
+  registerDemoRoute('GET', '/attendance/shift-assignments/me', ({ db }) => {
+    const actor = getActorOrThrow(db);
+    const raw =
+      db.shiftAssignments.find((a) => a.idUser === actor.idUser) ??
+      db.shiftAssignments[0] ??
+      null;
+    const shift = raw
+      ? db.shifts.find((s) => s.id === raw.shiftId) ?? db.shifts[0] ?? null
+      : db.shifts[0] ?? null;
+    const assignment = raw
+      ? {
+          id: raw.id ?? generateDemoId('asg'),
+          idUser: raw.idUser ?? actor.idUser,
+          shiftId: raw.shiftId ?? shift?.id ?? '',
+          effectiveDate: raw.effectiveDate ?? new Date().toISOString().slice(0, 10),
+          updatedAt: raw.updatedAt ?? null,
+        }
+      : null;
+    return { assignment, shift };
+  });
 
   registerDemoRoute('GET', '/attendance/holidays', ({ db }) => db.holidays);
   registerDemoRoute('POST', '/attendance/holidays', ({ body, db, save }) => {

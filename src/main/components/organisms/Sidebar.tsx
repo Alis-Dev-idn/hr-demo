@@ -314,7 +314,7 @@ export function Sidebar({ user, isOpen, onClose, onRequestLogout }: SidebarProps
     return (
       <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-primary text-white">
         <div
-          className={`flex min-h-16 items-center gap-2 border-b border-white/15 py-2.5 ${
+          className={`flex min-h-16 shrink-0 items-center gap-2 border-b border-white/15 py-2.5 ${
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
@@ -345,7 +345,7 @@ export function Sidebar({ user, isOpen, onClose, onRequestLogout }: SidebarProps
               savedDesktopScrollTop = e.currentTarget.scrollTop;
             }
           }}
-          className={`sidebar-scrollbar flex-1 space-y-2 overflow-y-auto ${collapsed ? 'p-2.5' : 'p-4'}`}
+          className={`sidebar-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto ${collapsed ? 'p-2.5' : 'p-4'}`}
           aria-label="Main navigation"
         >
           <NavItem
@@ -633,7 +633,7 @@ export function Sidebar({ user, isOpen, onClose, onRequestLogout }: SidebarProps
           </div>
         </nav>
 
-        <div className={`border-t border-white/15 ${collapsed ? 'p-2.5' : 'p-4'}`}>
+        <div className={`shrink-0 border-t border-white/15 ${collapsed ? 'p-2.5' : 'p-4'}`}>
           <button
             type="button"
             onClick={onRequestLogout}
@@ -688,7 +688,7 @@ export function Sidebar({ user, isOpen, onClose, onRequestLogout }: SidebarProps
           aria-hidden="true"
         />
         <aside
-          className={`relative z-50 my-2.5 ml-2.5 h-[calc(100vh-1.25rem)] w-80 max-w-[85vw] overflow-hidden rounded-3xl border border-primary-hover/80 bg-primary shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none ${
+          className={`relative z-50 my-2.5 ml-2.5 h-[calc(100dvh-1.25rem)] max-h-[calc(100%-1.25rem)] w-80 max-w-[85vw] overflow-hidden rounded-3xl border border-primary-hover/80 bg-primary shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none ${
             isOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)]'
           }`}
         >

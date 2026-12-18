@@ -2,6 +2,7 @@ import { demoHttpError, registerDemoRoute } from '../demoAdapter';
 import { getDemoFileUrl } from '../demoFileStore';
 import { generateDemoId, type DemoDatabase } from '../demoStore';
 import { getActorOrThrow } from './authAndUsers.demo';
+import { buildDemoCompanyProfile } from './settings.demo';
 
 function paginateList<T>(items: T[], query: Record<string, string>) {
   const page = Math.max(1, Number(query.page) || 1);
@@ -263,7 +264,7 @@ export function registerPayrollAndReportsDemoRoutes(): void {
       run,
       slips,
       payrollTaxBpjsEnabled: true,
-      company: run.company ?? db.companyProfile,
+      company: buildDemoCompanyProfile(db, run.company),
     };
   });
 
@@ -275,7 +276,7 @@ export function registerPayrollAndReportsDemoRoutes(): void {
       totalEmployees: db.employees.length,
       totalGross: 58500000,
       totalNet: 54000000,
-      company: db.companyProfile,
+      company: buildDemoCompanyProfile(db),
       createdAt: Date.now(),
       ...body,
     };
@@ -346,7 +347,7 @@ export function registerPayrollAndReportsDemoRoutes(): void {
       );
     }
     const { items, pagination } = paginateList(list, query);
-    return { items, pagination, company: db.companyProfile };
+    return { items, pagination, company: buildDemoCompanyProfile(db) };
   });
 
   registerDemoRoute('POST', '/payroll/payslips/:id/export-pdf', ({ params, db, save }) => {

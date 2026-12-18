@@ -4,6 +4,10 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-228](software-engineer/SE-228-fix-slip-gaji-company-logo-url.md) | Fix Error `company.logos[0].url` pada Slip Gaji & Payroll Demo | SE | bug | done | P0 | SE-227 | 2026-12-18 |
+| [SE-227](software-engineer/SE-227-fix-company-logo-upload-and-label.md) | Fix Schema Upload Logo Perusahaan Demo & Ubah Label "Logo Perusahaan" | SE | bug | done | P0 | - | 2026-12-18 |
+| [SE-226](software-engineer/SE-226-fix-mobile-sidebar-logout-overflow.md) | Fix Tombol Logout Sidebar Tenggelam di Mobile Chrome (`100dvh` + `min-h-0` + `shrink-0`) | SE | bug | done | P1 | - | 2026-12-18 |
+| [SE-225](software-engineer/SE-225-fix-my-shifts-and-mobile-promotions.md) | Fix Response `my-shifts` Demo & Improve Mobile Card Kenaikan Jabatan | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-224](software-engineer/SE-224-hide-sync-wilayah-demo.md) | Sembunyikan Tombol & Modal Sinkronkan Wilayah pada Mode Demo | SE | design-change | done | P2 | - | 2026-12-18 |
 | [SE-223](software-engineer/SE-223-fix-demo-notifications-pagination.md) | Fix Error `Cannot read properties of undefined (reading 'total')` di Notifikasi Demo | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-222](software-engineer/SE-222-content-only-lazy-route-loader.md) | Revisi Lazy Loader di Bagian Content Saja (Full Page Hanya Saat Load Awal) | SE | design-change | done | P1 | SE-221 | 2026-12-18 |
