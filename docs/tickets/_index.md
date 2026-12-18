@@ -4,6 +4,7 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-221](software-engineer/SE-221-fix-suspense-transition-freeze.md) | Fix Lazy Loader Tidak Muncul Saat Navigasi Sidebar (`Suspense key={pathname}`) | SE | bug | done | P1 | SE-220 | 2026-12-18 |
 | [SE-220](software-engineer/SE-220-fullscreen-lazy-route-loader.md) | Loading Layar Penuh (`FullscreenPageLoader`) Saat Memuat Lazy Route | SE | design-change | done | P2 | SE-219 | 2026-12-18 |
 | [SE-219](software-engineer/SE-219-code-splitting-lazy-routes-vendor-chunks.md) | Code Splitting (`React.lazy` + `Suspense`), Vendor Chunking (< 500 kB), & Fix Ineffective Dynamic Import | SE | refactor | done | P1 | - | 2026-12-18 |
 | [SE-218](software-engineer/SE-218-demo-local-file-upload-indexeddb.md) | Dukungan Upload File Lokal (IndexedDB) pada Mode Demo | SE | feature | done | P1 | - | 2026-12-18 |
