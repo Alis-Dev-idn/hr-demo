@@ -39,7 +39,7 @@ export interface DemoDatabase {
 }
 
 const STORAGE_KEY = 'hr_demo_db_v1';
-const DB_VERSION = 8;
+const DB_VERSION = 9;
 
 let seedFactory: (() => DemoDatabase) | null = null;
 let memoryDb: DemoDatabase | null = null;
