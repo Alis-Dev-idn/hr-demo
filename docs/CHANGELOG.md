@@ -10,6 +10,7 @@ All notable changes to `hr-frontend` will be documented in this file.
 - Menambahkan helper `src/main/lib/navigation.ts` (`buildReturnState`, `getReturnState`, `syncUrlSearchParams`) agar filter & pagination tersinkronisasi ke query string URL (`useSearchParams`) serta tombol Kembali pada halaman detail/form (`UserDetailPage`, `EmployeeDetailPage`, `PayrollProcessDetailPage`, `PayrollThrBonusFormPage`) kembali ke halaman asal beserta filternya (termasuk dari Daftar Pegawai atau Detail Pegawai ke Detail User). (SE-212)
 
 ### Fixed
+- Memperbaiki handler `/settings/company/logos` di `settings.demo.ts` agar item logo menyertakan `_id`, `fileName`, `mimeType`, `sizeBytes`, `url`, `label`, `isPrimary`, dan `uploadedAt` sesuai `companyLogoItemSchema`. (SE-227)
 - Memperbaiki tinggi drawer mobile `Sidebar.tsx` dari `100vh` menjadi `h-[calc(100dvh-1.25rem)] max-h-[calc(100%-1.25rem)]`, menambahkan `min-h-0` pada `<nav>`, dan `shrink-0` pada header & footer tombol Logout agar tombol Logout tidak tenggelam di mobile Chrome saat semua menu dibuka. (SE-226)
 - Memperbaiki handler `GET /attendance/shift-assignments/me` di `employeesAndAttendance.demo.ts` agar mengembalikan `{ assignment, shift }` sesuai `myShiftAssignmentResponseSchema` (mengatasi error `data.assignment` `undefined` pada Jadwal Shift Saya). (SE-225)
 - Memperbaiki struktur response `GET /notifications` di `authAndUsers.demo.ts` agar mengembalikan objek `pagination` (`{ items, unreadCount, pagination }`) sesuai `NotificationListResponse` (mengatasi error `Cannot read properties of undefined (reading 'total')` di `NotificationsPage.tsx`), serta menambahkan filter `unreadOnly` dan return value standar pada `markNotificationRead` / `markAllNotificationsRead`. (SE-223)
@@ -25,6 +26,7 @@ All notable changes to `hr-frontend` will be documented in this file.
 - Memperbaiki padding `Card` (`padding="md"`) pada `EmployeeCreatePage.tsx` dan `UserCreatePage.tsx`, memperlebar kolom tabel pada `/employees/new` agar dropdown Departemen, Jabatan, dan Status Kerja tidak terpotong, serta memperbaiki judul navbar di `Topbar.tsx` untuk `/employees/new` (`Tambah Pegawai`) dan `/users/new` (`Tambah User`). (SE-196)
 
 ### Changed
+- Mengubah judul bagian `"Logo & Ikon Perusahaan"` menjadi `"Logo Perusahaan"` pada `CompanyLogoGallery.tsx`. (SE-227)
 - Mengganti tampilan daftar Kenaikan Jabatan (`PromotionsPage.tsx`) pada mode mobile (`< 768px`) menjadi dedicated card terstruktur (`md:hidden`) agar informasi pegawai, transisi jabatan/golongan, mode, tanggal target, indikator status, dan tombol aksi tampil rapi tanpa terjepit layout tabel. (SE-225)
 - Menyembunyikan tombol `"Sinkronkan Wilayah"` dan `RegionSyncModal` pada `RegionMasterTab.tsx` di mode demo (`hr-demo`). (SE-224)
 - Memindahkan `<Suspense key={pathname}>` untuk area terautentikasi ke `ProtectedRoute` (`RouteGuards.tsx`) dengan fallback `AuthenticatedContentLoader` (`DashboardLayout` + loader pada area `<main>`), sehingga full-page loader hanya tampil saat load awal / guest route dan navigasi antar-menu di Sidebar hanya menampilkan loader di bagian content. (SE-222)

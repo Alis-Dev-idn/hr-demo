@@ -69,10 +69,21 @@ function createCrudHandlers(
 export function registerSettingsDemoRoutes(): void {
   const buildCompanyProfile = (db: DemoAny) => {
     const logos = Array.isArray(db.companyProfile?.logos)
-      ? db.companyProfile.logos.map((l: DemoAny) => ({
-          ...l,
-          url: getDemoFileUrl(l.fileId) ?? l.url ?? null,
-        }))
+      ? db.companyProfile.logos.map((l: DemoAny) => {
+          const id = l._id ?? l.id ?? generateDemoId('logo');
+          return {
+            ...l,
+            _id: id,
+            id,
+            label: l.label ?? l.fileName ?? 'Logo Perusahaan',
+            url: getDemoFileUrl(l.fileId) ?? l.url ?? '',
+            fileName: l.fileName ?? l.label ?? 'logo.png',
+            mimeType: l.mimeType ?? 'image/png',
+            sizeBytes: typeof l.sizeBytes === 'number' ? l.sizeBytes : 0,
+            isPrimary: Boolean(l.isPrimary),
+            uploadedAt: l.uploadedAt ?? l.createdAt,
+          };
+        })
       : [];
     return { ...db.companyProfile, logos };
   };
@@ -92,12 +103,17 @@ export function registerSettingsDemoRoutes(): void {
     const stored = await saveDemoFile(file, 'company-logo.png');
     db.companyProfile.logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
     const isFirst = db.companyProfile.logos.length === 0;
+    const id = generateDemoId('logo');
     db.companyProfile.logos.push({
-      id: generateDemoId('logo'),
+      _id: id,
+      id,
       fileId: stored.fileId,
-      label: query?.label ?? stored.fileName,
+      label: query?.label?.trim() || stored.fileName,
+      fileName: stored.fileName,
+      mimeType: stored.mimeType,
+      sizeBytes: stored.size,
       isPrimary: isFirst,
-      createdAt: Date.now(),
+      uploadedAt: stored.createdAt,
     });
     save();
     return buildCompanyProfile(db);
@@ -105,7 +121,7 @@ export function registerSettingsDemoRoutes(): void {
   registerDemoRoute('PATCH', '/settings/company/logos/:id', ({ params, body, db, save }) => {
     const logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
     for (const logo of logos) {
-      if (logo.id === params.id) {
+      if ((logo._id ?? logo.id) === params.id) {
         if (body?.label !== undefined) logo.label = body.label;
         if (body?.isPrimary === true) logo.isPrimary = true;
       } else if (body?.isPrimary === true) {
@@ -117,9 +133,9 @@ export function registerSettingsDemoRoutes(): void {
   });
   registerDemoRoute('DELETE', '/settings/company/logos/:id', ({ params, db, save }) => {
     const logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
-    const target = logos.find((l: DemoAny) => l.id === params.id);
+    const target = logos.find((l: DemoAny) => (l._id ?? l.id) === params.id);
     if (target?.fileId) deleteDemoFile(target.fileId);
-    db.companyProfile.logos = logos.filter((l: DemoAny) => l.id !== params.id);
+    db.companyProfile.logos = logos.filter((l: DemoAny) => (l._id ?? l.id) !== params.id);
     save();
     return buildCompanyProfile(db);
   });
