@@ -66,27 +66,30 @@ function createCrudHandlers(
   });
 }
 
+export function buildDemoCompanyProfile(db: DemoAny, source?: DemoAny) {
+  const base = source ?? db.companyProfile;
+  const logos = Array.isArray(base?.logos)
+    ? base.logos.map((l: DemoAny) => {
+        const id = l._id ?? l.id ?? generateDemoId('logo');
+        return {
+          ...l,
+          _id: id,
+          id,
+          label: l.label ?? l.fileName ?? 'Logo Perusahaan',
+          url: getDemoFileUrl(l.fileId) ?? l.url ?? '',
+          fileName: l.fileName ?? l.label ?? 'logo.png',
+          mimeType: l.mimeType ?? 'image/png',
+          sizeBytes: typeof l.sizeBytes === 'number' ? l.sizeBytes : 0,
+          isPrimary: Boolean(l.isPrimary),
+          uploadedAt: l.uploadedAt ?? l.createdAt,
+        };
+      })
+    : [];
+  return { ...base, logos };
+}
+
 export function registerSettingsDemoRoutes(): void {
-  const buildCompanyProfile = (db: DemoAny) => {
-    const logos = Array.isArray(db.companyProfile?.logos)
-      ? db.companyProfile.logos.map((l: DemoAny) => {
-          const id = l._id ?? l.id ?? generateDemoId('logo');
-          return {
-            ...l,
-            _id: id,
-            id,
-            label: l.label ?? l.fileName ?? 'Logo Perusahaan',
-            url: getDemoFileUrl(l.fileId) ?? l.url ?? '',
-            fileName: l.fileName ?? l.label ?? 'logo.png',
-            mimeType: l.mimeType ?? 'image/png',
-            sizeBytes: typeof l.sizeBytes === 'number' ? l.sizeBytes : 0,
-            isPrimary: Boolean(l.isPrimary),
-            uploadedAt: l.uploadedAt ?? l.createdAt,
-          };
-        })
-      : [];
-    return { ...db.companyProfile, logos };
-  };
+  const buildCompanyProfile = (db: DemoAny) => buildDemoCompanyProfile(db);
 
   // Company Profile
   registerDemoRoute('GET', '/settings/company', ({ db }) => buildCompanyProfile(db));
