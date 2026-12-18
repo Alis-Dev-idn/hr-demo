@@ -21,6 +21,7 @@ All notable changes to `hr-frontend` will be documented in this file.
 - Memperbaiki padding `Card` (`padding="md"`) pada `EmployeeCreatePage.tsx` dan `UserCreatePage.tsx`, memperlebar kolom tabel pada `/employees/new` agar dropdown Departemen, Jabatan, dan Status Kerja tidak terpotong, serta memperbaiki judul navbar di `Topbar.tsx` untuk `/employees/new` (`Tambah Pegawai`) dan `/users/new` (`Tambah User`). (SE-196)
 
 ### Changed
+- Menerapkan code splitting berbasis `React.lazy` + `<Suspense>` pada seluruh route di `App.tsx`, memisahkan chunk vendor (`vendor-react`, `vendor-charts`, `vendor-map`, `vendor-lottie`, `vendor-core`, `vendor-select`, `vendor-icons`) di `vite.config.ts` sehingga seluruh chunk `< 500 kB` (`index` turun dari `2.47 MB` menjadi `360.97 kB`), serta mengubah `await import('../jobs/jobs.api')` menjadi static import di `attendance.api.ts`, `employees.api.ts`, dan `payroll.api.ts` untuk menghilangkan warning `[INEFFECTIVE_DYNAMIC_IMPORT]`. (SE-219)
 - Membatasi `DatePicker` (`min={today}`) dan menambahkan validasi sebelum submit pada pengajuan WFH/WFA (`AttendanceLogPage.tsx`), Cuti (`LeaveRequestPage.tsx`), dan Lembur (`OvertimePage.tsx`) agar tidak bisa memilih atau mengirim tanggal backdate. (SE-216)
 - Menambahkan debounce (`450ms`) pada pencarian lokasi di `MapLocationPicker.tsx` sehingga daftar hasil pencarian muncul otomatis saat mengetik minimal 3 karakter. (SE-215)
 - Mengubah tombol aksi `"Lihat / Unduh PDF"` pada tabel `PayrollPayslipsPage.tsx` menjadi tombol ikon mata (`Eye`). (SE-213)

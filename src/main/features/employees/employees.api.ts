@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { http } from '../../lib/http';
+import { downloadExcelEndpointApi } from '../jobs/jobs.api';
 import {
   employeeContractDtoSchema,
   employeeDocumentDtoSchema,
@@ -247,7 +248,6 @@ export async function exportEmployeeAccountsApi(
 }
 
 export async function downloadEmployeeImportTemplateApi(): Promise<void> {
-  const { downloadExcelEndpointApi } = await import('../jobs/jobs.api');
   return downloadExcelEndpointApi('/employees/import/template', 'template-import-pegawai.xlsx');
 }
 
