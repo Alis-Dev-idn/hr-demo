@@ -374,30 +374,40 @@ export function registerAuthAndUserDemoRoutes(): void {
   registerDemoRoute('GET', '/notifications', ({ query, db }) => {
     getActorOrThrow(db);
     const unreadCount = db.notifications.filter((n) => !n.isRead).length;
-    const { items, pagination } = paginate(db.notifications, query);
+    const filtered =
+      query.unreadOnly === 'true'
+        ? db.notifications.filter((n) => !n.isRead)
+        : db.notifications;
+    const { items, pagination } = paginate(filtered, query);
     return {
       items,
       unreadCount,
-      total: pagination.total,
-      page: pagination.page,
-      limit: pagination.limit,
-      totalPages: pagination.totalPages,
+      pagination,
     };
   });
 
   registerDemoRoute('PATCH', '/notifications/:id/read', ({ params, db, save }) => {
     const n = db.notifications.find((x) => x.id === params.id);
-    if (n) n.isRead = true;
+    if (n) {
+      n.isRead = true;
+      n.readAt = Date.now();
+    }
     save();
-    return { ok: true };
+    return { id: params.id, isRead: true };
   });
 
   registerDemoRoute('POST', '/notifications/read-all', ({ db, save }) => {
+    let updatedCount = 0;
+    const now = Date.now();
     db.notifications.forEach((n) => {
-      n.isRead = true;
+      if (!n.isRead) {
+        n.isRead = true;
+        n.readAt = now;
+        updatedCount += 1;
+      }
     });
     save();
-    return { ok: true };
+    return { updatedCount };
   });
 
   registerDemoRoute('GET', '/audit-logs', ({ query, db }) => {
