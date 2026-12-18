@@ -548,8 +548,119 @@ export function PromotionsPage() {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <>
+            <div className="space-y-3 md:hidden">
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-border bg-white p-3.5 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-neutral">{item.employeeName}</p>
+                      <p className="mt-0.5 truncate text-xs text-neutral/65">
+                        {item.employeeNumber} &bull; {item.departmentName}
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      {item.status === 'active' ? (
+                        <PromotionSignalBadge
+                          signal={item.signal}
+                          daysRemaining={item.daysRemaining}
+                        />
+                      ) : (
+                        <Badge variant={item.status === 'applied' ? 'tertiary' : 'neutral'}>
+                          {item.status === 'applied'
+                            ? t.promotions.statusApplied
+                            : t.promotions.statusDismissed}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 rounded-xl bg-surface/70 px-3 py-2 text-xs">
+                    <p className="font-medium text-neutral/60">Kenaikan Jabatan</p>
+                    <p className="mt-0.5 text-sm text-neutral">
+                      <span className="text-neutral/75">{item.fromPositionName}</span>{' '}
+                      <span className="text-neutral/40">&rarr;</span>{' '}
+                      <span className="font-semibold text-neutral">{item.toPositionName}</span>
+                    </p>
+                    {(item.fromGradeName && item.fromGradeName !== '—') ||
+                    (item.toGradeName && item.toGradeName !== '—') ? (
+                      <p className="mt-1 text-neutral/65">
+                        Golongan: {item.fromGradeName ?? '—'} &rarr;{' '}
+                        <span className="font-medium text-neutral">{item.toGradeName ?? '—'}</span>
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <p className="text-neutral/55">Mode</p>
+                      <div className="mt-1">
+                        <Badge variant="neutral">
+                          {item.mode === 'auto'
+                            ? `Otomatis (${item.intervalMonths ?? 12} bln)`
+                            : 'Manual'}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-neutral/55">Tanggal Target</p>
+                      <p className="mt-1 font-semibold text-neutral tabular-nums">
+                        {item.targetDate}
+                      </p>
+                    </div>
+                  </div>
+
+                  {(canUpdate && item.status === 'active') || canDelete ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5 border-t border-border/60 pt-2.5">
+                      {canUpdate && item.status === 'active' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => setApplyTarget(item)}
+                            title={t.promotions.applyBtn}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>Terapkan</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => openEditModal(item)}
+                            title="Edit"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setDismissTarget(item)}
+                            title={t.promotions.dismissBtn}
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                      ) : null}
+                      {canDelete ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() => setDeleteTarget(item)}
+                          title="Hapus"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase text-neutral/60">
                   <th className="px-3 py-3">Pegawai</th>
@@ -650,7 +761,8 @@ export function PromotionsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
         {totalPages > 1 ? (

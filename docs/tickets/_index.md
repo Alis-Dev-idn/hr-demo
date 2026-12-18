@@ -4,6 +4,7 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-225](software-engineer/SE-225-fix-my-shifts-and-mobile-promotions.md) | Fix Response `my-shifts` Demo & Improve Mobile Card Kenaikan Jabatan | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-224](software-engineer/SE-224-hide-sync-wilayah-demo.md) | Sembunyikan Tombol & Modal Sinkronkan Wilayah pada Mode Demo | SE | design-change | done | P2 | - | 2026-12-18 |
 | [SE-223](software-engineer/SE-223-fix-demo-notifications-pagination.md) | Fix Error `Cannot read properties of undefined (reading 'total')` di Notifikasi Demo | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-222](software-engineer/SE-222-content-only-lazy-route-loader.md) | Revisi Lazy Loader di Bagian Content Saja (Full Page Hanya Saat Load Awal) | SE | design-change | done | P1 | SE-221 | 2026-12-18 |
