@@ -32,8 +32,7 @@ jobs:
 
       - name: Build production bundle
         env:
-          # Jika memakai custom domain atau repo <username>.github.io, ganti ke "/"
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_BASE_PATH: /
         run: npx vite build
 
       - name: Create SPA 404 fallback
