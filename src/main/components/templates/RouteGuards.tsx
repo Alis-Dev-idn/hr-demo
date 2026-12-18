@@ -1,0 +1,85 @@
+import { ShieldAlert } from 'lucide-react';
+import { Link, Navigate, Outlet } from 'react-router-dom';
+import { useI18n } from '../../config/i18n/context';
+import { PermissionActionCode } from '../../data';
+import { useAuth } from '../../features/auth/auth.context';
+import { hasAnyMenuPermission } from '../../lib/rbac';
+import { Button } from '../atoms/Button';
+import { Card } from '../atoms/Card';
+import { Spinner } from '../atoms/Spinner';
+
+function FullscreenSessionLoader() {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface text-neutral">
+      <Spinner size="lg" className="text-primary" />
+      <p className="text-sm font-medium text-neutral/70">{t.common.loading}</p>
+    </div>
+  );
+}
+
+export function ProtectedRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return <FullscreenSessionLoader />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export function GuestRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return <FullscreenSessionLoader />;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Outlet />;
+}
+
+export function PermissionRoute({ requiredCodes }: { requiredCodes: number[] }) {
+  const { t } = useI18n();
+  const { user, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return <FullscreenSessionLoader />;
+  }
+
+  const allowed =
+    requiredCodes.length === 0 ||
+    hasAnyMenuPermission(user, requiredCodes) ||
+    (user !== null &&
+      requiredCodes.includes(202) &&
+      hasAnyMenuPermission(user, [201]) &&
+      PermissionActionCode.READ === 'READ');
+
+  if (!allowed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface p-4">
+        <Card padding="lg" className="max-w-md text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger/10 text-danger">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-xl font-bold text-neutral">{t.common.forbiddenTitle}</h1>
+          <p className="mt-2 text-sm text-neutral/70">{t.common.forbiddenDesc}</p>
+          <div className="mt-6">
+            <Link to="/dashboard">
+              <Button>{t.common.backToDashboard}</Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  return <Outlet />;
+}
