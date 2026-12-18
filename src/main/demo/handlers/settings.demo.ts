@@ -1,4 +1,5 @@
 import { demoHttpError, registerDemoRoute } from '../demoAdapter';
+import { deleteDemoFile, getDemoFileUrl, saveDemoFile } from '../demoFileStore';
 import { generateDemoId, type DemoAny } from '../demoStore';
 
 const DEMO_REGIONS: Record<string, Array<{ code: string; name: string; level: string; parentCode?: string }>> = {
@@ -66,29 +67,100 @@ function createCrudHandlers(
 }
 
 export function registerSettingsDemoRoutes(): void {
+  const buildCompanyProfile = (db: DemoAny) => {
+    const logos = Array.isArray(db.companyProfile?.logos)
+      ? db.companyProfile.logos.map((l: DemoAny) => ({
+          ...l,
+          url: getDemoFileUrl(l.fileId) ?? l.url ?? null,
+        }))
+      : [];
+    return { ...db.companyProfile, logos };
+  };
+
   // Company Profile
-  registerDemoRoute('GET', '/settings/company', ({ db }) => db.companyProfile);
+  registerDemoRoute('GET', '/settings/company', ({ db }) => buildCompanyProfile(db));
   registerDemoRoute('PUT', '/settings/company', ({ body, db, save }) => {
     Object.assign(db.companyProfile, body);
     save();
-    return db.companyProfile;
+    return buildCompanyProfile(db);
   });
-  registerDemoRoute('POST', '/settings/company/logos', ({ db }) => db.companyProfile);
-  registerDemoRoute('PATCH', '/settings/company/logos/:id', ({ db }) => db.companyProfile);
-  registerDemoRoute('DELETE', '/settings/company/logos/:id', ({ db }) => db.companyProfile);
+  registerDemoRoute('POST', '/settings/company/logos', async ({ body, query, db, save }) => {
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File logo perusahaan tidak ditemukan.');
+    }
+    const stored = await saveDemoFile(file, 'company-logo.png');
+    db.companyProfile.logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
+    const isFirst = db.companyProfile.logos.length === 0;
+    db.companyProfile.logos.push({
+      id: generateDemoId('logo'),
+      fileId: stored.fileId,
+      label: query?.label ?? stored.fileName,
+      isPrimary: isFirst,
+      createdAt: Date.now(),
+    });
+    save();
+    return buildCompanyProfile(db);
+  });
+  registerDemoRoute('PATCH', '/settings/company/logos/:id', ({ params, body, db, save }) => {
+    const logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
+    for (const logo of logos) {
+      if (logo.id === params.id) {
+        if (body?.label !== undefined) logo.label = body.label;
+        if (body?.isPrimary === true) logo.isPrimary = true;
+      } else if (body?.isPrimary === true) {
+        logo.isPrimary = false;
+      }
+    }
+    save();
+    return buildCompanyProfile(db);
+  });
+  registerDemoRoute('DELETE', '/settings/company/logos/:id', ({ params, db, save }) => {
+    const logos = Array.isArray(db.companyProfile.logos) ? db.companyProfile.logos : [];
+    const target = logos.find((l: DemoAny) => l.id === params.id);
+    if (target?.fileId) deleteDemoFile(target.fileId);
+    db.companyProfile.logos = logos.filter((l: DemoAny) => l.id !== params.id);
+    save();
+    return buildCompanyProfile(db);
+  });
 
   // Branding
-  registerDemoRoute('GET', '/settings/branding', () => ({
+  const defaultBranding: DemoAny = {
     appName: 'UpaJiwa',
-    logoUrl: null,
+    logoFileId: null as string | null,
+    logoUrl: null as string | null,
     primaryColor: '#155e3b',
     primaryHoverColor: '#10492e',
     secondaryColor: '#d97706',
     tertiaryColor: '#10b981',
     surfaceColor: '#edf4f0',
-  }));
-  registerDemoRoute('PUT', '/settings/branding', ({ body }) => body);
-  registerDemoRoute('POST', '/settings/branding/logo', () => ({ ok: true }));
+  };
+  registerDemoRoute('GET', '/settings/branding', ({ db }) => {
+    const branding = { ...defaultBranding, ...(db.appBranding ?? {}) };
+    return {
+      ...branding,
+      logoUrl: getDemoFileUrl(branding.logoFileId) ?? branding.logoUrl ?? null,
+    };
+  });
+  registerDemoRoute('PUT', '/settings/branding', ({ body, db, save }) => {
+    const updated = { ...defaultBranding, ...(db.appBranding ?? {}), ...(body ?? {}) };
+    db.appBranding = updated;
+    save();
+    return {
+      ...updated,
+      logoUrl: getDemoFileUrl(updated.logoFileId) ?? updated.logoUrl ?? null,
+    };
+  });
+  registerDemoRoute('POST', '/settings/branding/logo', async ({ body, db, save }) => {
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File logo branding tidak ditemukan.');
+    }
+    const stored = await saveDemoFile(file, 'app-logo.png');
+    db.appBranding = { ...defaultBranding, ...(db.appBranding ?? {}), logoFileId: stored.fileId };
+    save();
+    return { fileId: stored.fileId, logoUrl: stored.dataUrl };
+  });
 
   // System Rules
   registerDemoRoute('GET', '/settings/rules', ({ db }) => db.systemRules);

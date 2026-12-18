@@ -1,5 +1,6 @@
 import { PERMISSION_CATALOG } from '../../data/permissions.data';
 import { demoHttpError, registerDemoRoute } from '../demoAdapter';
+import { getDemoFileUrl, saveDemoFile } from '../demoFileStore';
 import { generateDemoId, type DemoAny, type DemoDatabase } from '../demoStore';
 
 function getCurrentDemoUser(db: DemoDatabase): DemoAny | null {
@@ -37,7 +38,7 @@ export function buildUserProfile(db: DemoDatabase, user: DemoAny): DemoAny {
     id: user.idUser,
     username: user.username,
     email: user.email ?? null,
-    avatarUrl: user.avatarUrl ?? null,
+    avatarUrl: getDemoFileUrl(user.avatarFileId) ?? user.avatarUrl ?? null,
     roles: role ? [role.name] : ['Pegawai'],
     isAdmin: Boolean(role?.isAdmin),
     permissions: Array.from(permMap.values()),
@@ -120,9 +121,76 @@ export function registerAuthAndUserDemoRoutes(): void {
     return { ok: true, user: buildUserProfile(db, user) };
   });
 
-  registerDemoRoute('GET', '/users/me/theme', () => null);
-  registerDemoRoute('PUT', '/users/me/theme', ({ body }) => ({ theme: body }));
-  registerDemoRoute('DELETE', '/users/me/theme', () => ({ ok: true }));
+  registerDemoRoute('POST', '/users/me/avatar', async ({ body, db, save }) => {
+    const user = getActorOrThrow(db);
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File avatar tidak ditemukan.');
+    }
+    const stored = await saveDemoFile(file, 'avatar.webp');
+    user.avatarFileId = stored.fileId;
+    save();
+    return {
+      ok: true,
+      fileId: stored.fileId,
+      fileName: stored.fileName,
+      mimeType: stored.mimeType,
+      size: stored.size,
+      avatarUrl: stored.dataUrl,
+    };
+  });
+
+  registerDemoRoute('GET', '/users/me/theme', ({ db }) => {
+    const user = getActorOrThrow(db);
+    const prefs = user.themePreferences ?? null;
+    if (!prefs) return { themePreferences: null };
+    return {
+      themePreferences: {
+        ...prefs,
+        logoUrl: getDemoFileUrl(prefs.logoFileId) ?? prefs.logoUrl ?? null,
+      },
+    };
+  });
+  registerDemoRoute('PUT', '/users/me/theme', ({ body, db, save }) => {
+    const user = getActorOrThrow(db);
+    user.themePreferences = {
+      ...(user.themePreferences ?? {}),
+      ...(body ?? {}),
+    };
+    save();
+    return {
+      themePreferences: {
+        ...user.themePreferences,
+        logoUrl: getDemoFileUrl(user.themePreferences.logoFileId) ?? user.themePreferences.logoUrl ?? null,
+      },
+    };
+  });
+  registerDemoRoute('POST', '/users/me/theme/logo', async ({ body, db, save }) => {
+    const user = getActorOrThrow(db);
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File logo tema tidak ditemukan.');
+    }
+    const stored = await saveDemoFile(file, 'theme-logo.png');
+    user.themePreferences = {
+      ...(user.themePreferences ?? {}),
+      logoFileId: stored.fileId,
+    };
+    save();
+    return {
+      fileId: stored.fileId,
+      themePreferences: {
+        ...user.themePreferences,
+        logoUrl: stored.dataUrl,
+      },
+    };
+  });
+  registerDemoRoute('DELETE', '/users/me/theme', ({ db, save }) => {
+    const user = getActorOrThrow(db);
+    user.themePreferences = null;
+    save();
+    return { ok: true };
+  });
 
   registerDemoRoute('GET', '/users', ({ query, db }) => {
     getActorOrThrow(db);

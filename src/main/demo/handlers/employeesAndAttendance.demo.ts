@@ -1,4 +1,5 @@
 import { demoHttpError, registerDemoRoute } from '../demoAdapter';
+import { deleteDemoFile, getDemoFileRecord, getDemoFileUrl, saveDemoFile } from '../demoFileStore';
 import { generateDemoId, type DemoAny, type DemoDatabase } from '../demoStore';
 import { getActorOrThrow } from './authAndUsers.demo';
 
@@ -53,41 +54,80 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     return db.employees;
   });
 
+  registerDemoRoute('POST', '/employees/upload', async ({ body }) => {
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File tidak ditemukan dalam permintaan.');
+    }
+    const stored = await saveDemoFile(file, 'lampiran');
+    return {
+      fileId: stored.fileId,
+      fileName: stored.fileName,
+      mimeType: stored.mimeType,
+      size: stored.size,
+    };
+  });
+
+  registerDemoRoute('GET', '/files/:fileId', ({ params }) => {
+    const stored = getDemoFileRecord(params.fileId ?? '');
+    if (!stored) {
+      demoHttpError(404, 'NOT_FOUND', 'File demo tidak ditemukan.');
+    }
+    return stored;
+  });
+
+  const serializeContract = (e: DemoAny, c: DemoAny) => ({
+    ...c,
+    id: c.id ?? c._id,
+    fileUrl: getDemoFileUrl(c.fileId) ?? c.fileUrl ?? null,
+    employeeId: e.id,
+    employee: {
+      id: e.id,
+      employeeNumber: e.employeeNumber,
+      fullName: e.fullName,
+      departmentName: e.departmentName ?? null,
+      positionName: e.positionName ?? null,
+    },
+  });
+
+  const serializeDocument = (e: DemoAny, d: DemoAny) => ({
+    ...d,
+    id: d.id ?? d._id,
+    fileUrl: getDemoFileUrl(d.fileId) ?? d.fileUrl ?? '',
+    employeeId: e.id,
+    employee: {
+      id: e.id,
+      employeeNumber: e.employeeNumber,
+      fullName: e.fullName,
+    },
+  });
+
   registerDemoRoute('GET', '/employees/contracts', ({ db }) => {
     getActorOrThrow(db);
     return db.employees.flatMap((e) =>
-      (e.contracts ?? []).map((c: DemoAny) => ({
-        ...c,
-        id: c.id ?? c._id,
-        employeeId: e.id,
-        employee: {
-          id: e.id,
-          employeeNumber: e.employeeNumber,
-          fullName: e.fullName,
-          departmentName: e.departmentName ?? null,
-          positionName: e.positionName ?? null,
-        },
-      })),
+      (e.contracts ?? []).map((c: DemoAny) => serializeContract(e, c)),
     );
   });
 
   registerDemoRoute('POST', '/employees/contracts', ({ body, db, save }) => {
     const emp = db.employees.find((e) => e.id === body.employeeId);
     if (!emp) demoHttpError(404, 'NOT_FOUND', 'Pegawai tidak ditemukan');
-    const c = { _id: generateDemoId('ctr'), status: 'active', ...body };
+    const id = generateDemoId('ctr');
+    const c = { _id: id, id, status: 'active', ...body };
     emp.contracts = emp.contracts ?? [];
     emp.contracts.unshift(c);
     save();
-    return c;
+    return serializeContract(emp, c);
   });
 
-  registerDemoRoute('POST', '/employees/contracts/:id/sign', ({ params, db, save }) => {
+  registerDemoRoute('POST', '/employees/contracts/:id/sign', ({ params, body, db, save }) => {
     for (const e of db.employees) {
-      const c = (e.contracts ?? []).find((x: DemoAny) => x._id === params.id);
+      const c = (e.contracts ?? []).find((x: DemoAny) => (x.id ?? x._id) === params.id);
       if (c) {
+        if (body?.signatureDataUrl !== undefined) c.signatureDataUrl = body.signatureDataUrl;
         c.signedAt = Date.now();
         save();
-        return c;
+        return serializeContract(e, c);
       }
     }
     demoHttpError(404, 'NOT_FOUND', 'Kontrak tidak ditemukan');
@@ -95,7 +135,9 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
 
   registerDemoRoute('DELETE', '/employees/contracts/:id', ({ params, db, save }) => {
     for (const e of db.employees) {
-      e.contracts = (e.contracts ?? []).filter((x: DemoAny) => x._id !== params.id);
+      const target = (e.contracts ?? []).find((x: DemoAny) => (x.id ?? x._id) === params.id);
+      if (target?.fileId) deleteDemoFile(target.fileId);
+      e.contracts = (e.contracts ?? []).filter((x: DemoAny) => (x.id ?? x._id) !== params.id);
     }
     save();
     return { ok: true };
@@ -104,36 +146,28 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
   registerDemoRoute('GET', '/employees/documents', ({ db }) => {
     getActorOrThrow(db);
     return db.employees.flatMap((e) =>
-      (e.documents ?? []).map((d: DemoAny) => ({
-        ...d,
-        id: d.id ?? d._id,
-        employeeId: e.id,
-        employee: {
-          id: e.id,
-          employeeNumber: e.employeeNumber,
-          fullName: e.fullName,
-        },
-      })),
+      (e.documents ?? []).map((d: DemoAny) => serializeDocument(e, d)),
     );
   });
 
   registerDemoRoute('POST', '/employees/documents', ({ body, db, save }) => {
     const emp = db.employees.find((e) => e.id === body.employeeId);
     if (!emp) demoHttpError(404, 'NOT_FOUND', 'Pegawai tidak ditemukan');
-    const d = { _id: generateDemoId('doc'), createdAt: Date.now(), ...body };
+    const id = generateDemoId('doc');
+    const d = { _id: id, id, createdAt: Date.now(), ...body };
     emp.documents = emp.documents ?? [];
     emp.documents.unshift(d);
     save();
-    return d;
+    return serializeDocument(emp, d);
   });
 
   registerDemoRoute('PATCH', '/employees/documents/:id/activate-signature', ({ params, db, save }) => {
     for (const e of db.employees) {
-      const d = (e.documents ?? []).find((x: DemoAny) => x._id === params.id);
+      const d = (e.documents ?? []).find((x: DemoAny) => (x.id ?? x._id) === params.id);
       if (d) {
         d.isActiveSignature = true;
         save();
-        return d;
+        return serializeDocument(e, d);
       }
     }
     return { ok: true };
@@ -141,7 +175,9 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
 
   registerDemoRoute('DELETE', '/employees/documents/:id', ({ params, db, save }) => {
     for (const e of db.employees) {
-      e.documents = (e.documents ?? []).filter((x: DemoAny) => x._id !== params.id);
+      const target = (e.documents ?? []).find((x: DemoAny) => (x.id ?? x._id) === params.id);
+      if (target?.fileId) deleteDemoFile(target.fileId);
+      e.documents = (e.documents ?? []).filter((x: DemoAny) => (x.id ?? x._id) !== params.id);
     }
     save();
     return { ok: true };

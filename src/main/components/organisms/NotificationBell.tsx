@@ -102,7 +102,7 @@ export function NotificationBell() {
         onClick={() => setIsOpen((v) => !v)}
         aria-label={`${t.nav.notifications}${unreadCount > 0 ? ` (${unreadCount})` : ''}`}
         aria-expanded={isOpen}
-        className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 active:scale-95 sm:h-11 sm:w-11"
+        className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 active:scale-95 motion-reduce:transition-none sm:h-11 sm:w-11"
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 ? (

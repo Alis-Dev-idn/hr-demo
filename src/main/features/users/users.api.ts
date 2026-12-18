@@ -164,12 +164,13 @@ export async function uploadMyAvatarApi(blob: Blob): Promise<{ ok: boolean; avat
         fileName: z.string(),
         mimeType: z.string(),
         size: z.number(),
+        avatarUrl: z.string().optional(),
       }),
     })
     .parse(response.data).data;
   return {
     ok: parsed.ok,
-    avatarUrl: `/api/files/${parsed.fileId}`,
+    avatarUrl: parsed.avatarUrl ?? `/api/files/${parsed.fileId}`,
   };
 }
 
