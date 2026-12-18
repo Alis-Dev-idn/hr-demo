@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { http } from '../../lib/http';
+import { downloadExcelEndpointApi } from '../jobs/jobs.api';
 import {
   payrollComponentSchema,
   payrollRunSchema,
@@ -555,7 +556,6 @@ export interface PayrollImportPreviewRow {
 }
 
 export async function downloadPayrollImportTemplateApi(): Promise<void> {
-  const { downloadExcelEndpointApi } = await import('../jobs/jobs.api');
   return downloadExcelEndpointApi('/payroll/import/template', 'template-import-payroll.xlsx');
 }
 

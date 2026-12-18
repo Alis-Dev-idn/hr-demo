@@ -1,3 +1,4 @@
+import { Suspense, lazy, type ComponentType } from 'react';
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -8,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Spinner } from './components/atoms';
 import { GuestRoute, PermissionRoute, ProtectedRoute } from './components/templates/RouteGuards';
 import { LanguageProvider } from './config/i18n/context';
 import { PermissionSubMenuCode } from './data';
@@ -15,55 +17,76 @@ import { AuthProvider } from './features/auth/auth.context';
 import { BrandingProvider } from './features/settings/branding.context';
 import { useResponsiveTableLabels } from './lib/responsive-table';
 import { UnsavedChangesBlocker, UnsavedChangesProvider } from './lib/unsaved-changes';
-import { ApprovalSettingsPage } from './pages/settings/ApprovalSettingsPage';
-import { AttendanceImportPage } from './pages/attendance/AttendanceImportPage';
-import { AttendanceLogPage } from './pages/attendance/AttendanceLogPage';
-import { AttendanceReportPage } from './pages/attendance/AttendanceReportPage';
-import { AuditLogsPage } from './pages/system/AuditLogsPage';
-import { BrandingSettingsPage } from './pages/settings/BrandingSettingsPage';
-import { CompanyProfilePage } from './pages/settings/CompanyProfilePage';
-import { ContractsPage } from './pages/employees/ContractsPage';
-import { DashboardPage } from './pages/dashboard/DashboardPage';
-import { DataDumpPage } from './pages/system/DataDumpPage';
-import { EmployeeDocumentsPage } from './pages/employees/EmployeeDocumentsPage';
-import { EmployeeImportPage } from './pages/employees/EmployeeImportPage';
-import { EmployeeReportPage } from './pages/employees/EmployeeReportPage';
-import { EmployeesPage } from './pages/employees/EmployeesPage';
-import { EmployeeCreatePage } from './pages/employees/EmployeeCreatePage';
-import { EmployeeDetailPage } from './pages/employees/EmployeeDetailPage';
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { HolidayCalendarPage } from './pages/attendance/HolidayCalendarPage';
-import { LeaveRequestPage } from './pages/attendance/LeaveRequestPage';
-import { LoginPage } from './pages/auth/LoginPage';
-import { MasterDataPage } from './pages/settings/MasterDataPage';
-import { MonitoringDashboardPage } from './pages/dashboard/MonitoringDashboardPage';
-import { MyEmployeeProfilePage } from './pages/profile/MyEmployeeProfilePage';
-import { NotificationsPage } from './pages/profile/NotificationsPage';
-import { PayrollComponentsPage } from './pages/payroll/PayrollComponentsPage';
-import { PayrollPayslipsPage } from './pages/payroll/PayrollPayslipsPage';
-import { PayrollProcessDetailPage } from './pages/payroll/PayrollProcessDetailPage';
-import { PayrollProcessFormPage } from './pages/payroll/PayrollProcessFormPage';
-import { PayrollProcessPage } from './pages/payroll/PayrollProcessPage';
-import { PayrollReportPage } from './pages/payroll/PayrollReportPage';
-import { PayrollThrBonusFormPage } from './pages/payroll/PayrollThrBonusFormPage';
-import { PayrollThrBonusPage } from './pages/payroll/PayrollThrBonusPage';
-import { OnboardingPage } from './pages/employees/OnboardingPage';
-import { OrgChartPage } from './pages/employees/OrgChartPage';
-import { OvertimePage } from './pages/attendance/OvertimePage';
-import { ProfilePage } from './pages/profile/ProfilePage';
-import { PromotionsPage } from './pages/employees/PromotionsPage';
-import { RolesPage } from './pages/roles/RolesPage';
-import { ShiftSchedulePage } from './pages/attendance/ShiftSchedulePage';
-import { SppdPage } from './pages/payroll/SppdPage';
-import { SystemRulesPage } from './pages/settings/SystemRulesPage';
-import { UserCreatePage } from './pages/users/UserCreatePage';
-import { UserDetailPage } from './pages/users/UserDetailPage';
-import { UsersPage } from './pages/users/UsersPage';
+
+function lazyPage<T extends Record<string, ComponentType<any>>, K extends keyof T>(
+  loader: () => Promise<T>,
+  name: K,
+) {
+  return lazy(async () => {
+    const mod = await loader();
+    return { default: mod[name] };
+  });
+}
+
+const ApprovalSettingsPage = lazyPage(() => import('./pages/settings/ApprovalSettingsPage'), 'ApprovalSettingsPage');
+const AttendanceImportPage = lazyPage(() => import('./pages/attendance/AttendanceImportPage'), 'AttendanceImportPage');
+const AttendanceLogPage = lazyPage(() => import('./pages/attendance/AttendanceLogPage'), 'AttendanceLogPage');
+const AttendanceReportPage = lazyPage(() => import('./pages/attendance/AttendanceReportPage'), 'AttendanceReportPage');
+const AuditLogsPage = lazyPage(() => import('./pages/system/AuditLogsPage'), 'AuditLogsPage');
+const BrandingSettingsPage = lazyPage(() => import('./pages/settings/BrandingSettingsPage'), 'BrandingSettingsPage');
+const CompanyProfilePage = lazyPage(() => import('./pages/settings/CompanyProfilePage'), 'CompanyProfilePage');
+const ContractsPage = lazyPage(() => import('./pages/employees/ContractsPage'), 'ContractsPage');
+const DashboardPage = lazyPage(() => import('./pages/dashboard/DashboardPage'), 'DashboardPage');
+const DataDumpPage = lazyPage(() => import('./pages/system/DataDumpPage'), 'DataDumpPage');
+const EmployeeDocumentsPage = lazyPage(() => import('./pages/employees/EmployeeDocumentsPage'), 'EmployeeDocumentsPage');
+const EmployeeImportPage = lazyPage(() => import('./pages/employees/EmployeeImportPage'), 'EmployeeImportPage');
+const EmployeeReportPage = lazyPage(() => import('./pages/employees/EmployeeReportPage'), 'EmployeeReportPage');
+const EmployeesPage = lazyPage(() => import('./pages/employees/EmployeesPage'), 'EmployeesPage');
+const EmployeeCreatePage = lazyPage(() => import('./pages/employees/EmployeeCreatePage'), 'EmployeeCreatePage');
+const EmployeeDetailPage = lazyPage(() => import('./pages/employees/EmployeeDetailPage'), 'EmployeeDetailPage');
+const ForgotPasswordPage = lazyPage(() => import('./pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
+const HolidayCalendarPage = lazyPage(() => import('./pages/attendance/HolidayCalendarPage'), 'HolidayCalendarPage');
+const LeaveRequestPage = lazyPage(() => import('./pages/attendance/LeaveRequestPage'), 'LeaveRequestPage');
+const LoginPage = lazyPage(() => import('./pages/auth/LoginPage'), 'LoginPage');
+const MasterDataPage = lazyPage(() => import('./pages/settings/MasterDataPage'), 'MasterDataPage');
+const MonitoringDashboardPage = lazyPage(() => import('./pages/dashboard/MonitoringDashboardPage'), 'MonitoringDashboardPage');
+const MyEmployeeProfilePage = lazyPage(() => import('./pages/profile/MyEmployeeProfilePage'), 'MyEmployeeProfilePage');
+const NotificationsPage = lazyPage(() => import('./pages/profile/NotificationsPage'), 'NotificationsPage');
+const PayrollComponentsPage = lazyPage(() => import('./pages/payroll/PayrollComponentsPage'), 'PayrollComponentsPage');
+const PayrollPayslipsPage = lazyPage(() => import('./pages/payroll/PayrollPayslipsPage'), 'PayrollPayslipsPage');
+const PayrollProcessDetailPage = lazyPage(() => import('./pages/payroll/PayrollProcessDetailPage'), 'PayrollProcessDetailPage');
+const PayrollProcessFormPage = lazyPage(() => import('./pages/payroll/PayrollProcessFormPage'), 'PayrollProcessFormPage');
+const PayrollProcessPage = lazyPage(() => import('./pages/payroll/PayrollProcessPage'), 'PayrollProcessPage');
+const PayrollReportPage = lazyPage(() => import('./pages/payroll/PayrollReportPage'), 'PayrollReportPage');
+const PayrollThrBonusFormPage = lazyPage(() => import('./pages/payroll/PayrollThrBonusFormPage'), 'PayrollThrBonusFormPage');
+const PayrollThrBonusPage = lazyPage(() => import('./pages/payroll/PayrollThrBonusPage'), 'PayrollThrBonusPage');
+const OnboardingPage = lazyPage(() => import('./pages/employees/OnboardingPage'), 'OnboardingPage');
+const OrgChartPage = lazyPage(() => import('./pages/employees/OrgChartPage'), 'OrgChartPage');
+const OvertimePage = lazyPage(() => import('./pages/attendance/OvertimePage'), 'OvertimePage');
+const ProfilePage = lazyPage(() => import('./pages/profile/ProfilePage'), 'ProfilePage');
+const PromotionsPage = lazyPage(() => import('./pages/employees/PromotionsPage'), 'PromotionsPage');
+const RolesPage = lazyPage(() => import('./pages/roles/RolesPage'), 'RolesPage');
+const ShiftSchedulePage = lazyPage(() => import('./pages/attendance/ShiftSchedulePage'), 'ShiftSchedulePage');
+const SppdPage = lazyPage(() => import('./pages/payroll/SppdPage'), 'SppdPage');
+const SystemRulesPage = lazyPage(() => import('./pages/settings/SystemRulesPage'), 'SystemRulesPage');
+const UserCreatePage = lazyPage(() => import('./pages/users/UserCreatePage'), 'UserCreatePage');
+const UserDetailPage = lazyPage(() => import('./pages/users/UserDetailPage'), 'UserDetailPage');
+const UsersPage = lazyPage(() => import('./pages/users/UsersPage'), 'UsersPage');
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[45vh] items-center justify-center">
+      <Spinner size="lg" />
+    </div>
+  );
+}
 
 function RootLayout() {
   return (
     <UnsavedChangesProvider>
-      <Outlet />
+      <Suspense fallback={<PageFallback />}>
+        <Outlet />
+      </Suspense>
       <UnsavedChangesBlocker />
       <ToastContainer
         position="top-right"

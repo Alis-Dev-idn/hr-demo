@@ -1,4 +1,5 @@
 import { http } from '../../lib/http';
+import { downloadExcelEndpointApi } from '../jobs/jobs.api';
 import {
   approvalCapabilitiesResponseSchema,
   approvalRulesResponseSchema,
@@ -492,7 +493,6 @@ export async function downloadAttendanceImportTemplateApi(params?: {
   month?: number;
   year?: number;
 }): Promise<void> {
-  const { downloadExcelEndpointApi } = await import('../jobs/jobs.api');
   const clean: Record<string, number> = {};
   if (params?.month) clean.month = params.month;
   if (params?.year) clean.year = params.year;
