@@ -5,6 +5,7 @@ All notable changes to `hr-frontend` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Menambahkan penyimpanan file lokal berbasis `IndexedDB` (`src/main/demo/demoFileStore.ts`) serta dukungan upload & pratinjau file pada mode demo (`POST /employees/upload`, `GET /files/:fileId`, `POST /users/me/avatar`, `POST /users/me/theme/logo`, `POST/PATCH/DELETE /settings/company/logos`, `POST /settings/branding/logo`, serta resolve `fileUrl` / `receiptUrl` / `avatarUrl` / `logoUrl` di `contracts`, `documents`, dan `reimbursements`). (SE-218)
 - Menambahkan pencarian lokasi peta (`Nominatim` OpenStreetMap) pada `MapLocationPicker.tsx` sehingga dapat mencari alamat/tempat dan langsung menandai koordinat pada peta untuk Pengajuan WFA (`AttendanceLogPage.tsx`) dan Master Lokasi Kerja (`MasterDataPage.tsx`). (SE-214)
 - Menambahkan helper `src/main/lib/navigation.ts` (`buildReturnState`, `getReturnState`, `syncUrlSearchParams`) agar filter & pagination tersinkronisasi ke query string URL (`useSearchParams`) serta tombol Kembali pada halaman detail/form (`UserDetailPage`, `EmployeeDetailPage`, `PayrollProcessDetailPage`, `PayrollThrBonusFormPage`) kembali ke halaman asal beserta filternya (termasuk dari Daftar Pegawai atau Detail Pegawai ke Detail User). (SE-212)
 

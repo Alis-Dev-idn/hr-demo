@@ -1,4 +1,5 @@
 import { demoHttpError, registerDemoRoute } from '../demoAdapter';
+import { deleteDemoFile, getDemoFileRecord, getDemoFileUrl, saveDemoFile } from '../demoFileStore';
 import { generateDemoId, type DemoAny, type DemoDatabase } from '../demoStore';
 import { getActorOrThrow } from './authAndUsers.demo';
 
@@ -53,12 +54,35 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     return db.employees;
   });
 
+  registerDemoRoute('POST', '/employees/upload', async ({ body }) => {
+    const file = body?.file;
+    if (!(file instanceof Blob)) {
+      demoHttpError(400, 'VALIDATION_ERROR', 'File tidak ditemukan dalam permintaan.');
+    }
+    const stored = await saveDemoFile(file, 'lampiran');
+    return {
+      fileId: stored.fileId,
+      fileName: stored.fileName,
+      mimeType: stored.mimeType,
+      size: stored.size,
+    };
+  });
+
+  registerDemoRoute('GET', '/files/:fileId', ({ params }) => {
+    const stored = getDemoFileRecord(params.fileId ?? '');
+    if (!stored) {
+      demoHttpError(404, 'NOT_FOUND', 'File demo tidak ditemukan.');
+    }
+    return stored;
+  });
+
   registerDemoRoute('GET', '/employees/contracts', ({ db }) => {
     getActorOrThrow(db);
     return db.employees.flatMap((e) =>
       (e.contracts ?? []).map((c: DemoAny) => ({
         ...c,
         id: c.id ?? c._id,
+        fileUrl: getDemoFileUrl(c.fileId) ?? c.fileUrl ?? null,
         employeeId: e.id,
         employee: {
           id: e.id,
@@ -95,6 +119,8 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
 
   registerDemoRoute('DELETE', '/employees/contracts/:id', ({ params, db, save }) => {
     for (const e of db.employees) {
+      const target = (e.contracts ?? []).find((x: DemoAny) => x._id === params.id);
+      if (target?.fileId) deleteDemoFile(target.fileId);
       e.contracts = (e.contracts ?? []).filter((x: DemoAny) => x._id !== params.id);
     }
     save();
@@ -107,6 +133,7 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
       (e.documents ?? []).map((d: DemoAny) => ({
         ...d,
         id: d.id ?? d._id,
+        fileUrl: getDemoFileUrl(d.fileId) ?? d.fileUrl ?? null,
         employeeId: e.id,
         employee: {
           id: e.id,
@@ -141,6 +168,8 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
 
   registerDemoRoute('DELETE', '/employees/documents/:id', ({ params, db, save }) => {
     for (const e of db.employees) {
+      const target = (e.documents ?? []).find((x: DemoAny) => x._id === params.id);
+      if (target?.fileId) deleteDemoFile(target.fileId);
       e.documents = (e.documents ?? []).filter((x: DemoAny) => x._id !== params.id);
     }
     save();

@@ -1,4 +1,5 @@
 import { demoHttpError, registerDemoRoute } from '../demoAdapter';
+import { getDemoFileUrl } from '../demoFileStore';
 import { generateDemoId, type DemoDatabase } from '../demoStore';
 import { getActorOrThrow } from './authAndUsers.demo';
 
@@ -132,7 +133,11 @@ export function registerPayrollAndReportsDemoRoutes(): void {
 
   // ── Reimbursements ─────────────────────────────────────────────────────────
   registerDemoRoute('GET', '/payroll/reimbursements', ({ query, db }) => {
-    const { items, pagination } = paginateList(db.reimbursements, query);
+    const resolved = db.reimbursements.map((r) => ({
+      ...r,
+      receiptUrl: getDemoFileUrl(r.receiptFileId) ?? r.receiptUrl ?? null,
+    }));
+    const { items, pagination } = paginateList(resolved, query);
     return { items, pagination };
   });
   registerDemoRoute('POST', '/payroll/reimbursements', ({ body, db, save }) => {

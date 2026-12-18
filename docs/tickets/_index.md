@@ -4,6 +4,7 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-218](software-engineer/SE-218-demo-local-file-upload-indexeddb.md) | Dukungan Upload File Lokal (IndexedDB) pada Mode Demo | SE | feature | done | P1 | - | 2026-12-18 |
 | [SE-217](software-engineer/SE-217-fix-dump-target-dan-modal-master-data.md) | Fix Target Backup/Dump Data Admin Tenant & Layout Modal Golongan/Lokasi Kerja | SE | bug | done | P1 | DES-040 | 2026-12-18 |
 | [DES-040](desain/DES-040-fix-dump-target-dan-modal-master-data.md) | Perbaikan Target Backup/Dump Data Admin Tenant & Layout Modal Master Data | Designer | design | done | P1 | - | 2026-12-18 |
 | [SE-216](software-engineer/SE-216-block-backdate-wfa-leave-overtime.md) | Larang Backdate pada Form Pengajuan WFH/WFA, Cuti, dan Lembur | SE | requirement-change | done | P1 | - | 2026-12-17 |

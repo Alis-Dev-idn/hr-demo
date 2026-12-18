@@ -1,4 +1,5 @@
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
+import { ensureDemoFilesHydrated } from './demoFileStore';
 import { getDemoDb, saveDemoDb, type DemoDatabase } from './demoStore';
 
 export interface DemoRequestContext {
@@ -148,6 +149,7 @@ function buildAxiosError(
 }
 
 export const demoAdapter: AxiosAdapter = async (config) => {
+  await ensureDemoFilesHydrated();
   // Simulasi latensi jaringan ringan agar UI loading state terlihat alami
   await new Promise((r) => window.setTimeout(r, 80));
 

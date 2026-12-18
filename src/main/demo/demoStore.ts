@@ -6,6 +6,7 @@ export interface DemoDatabase {
   users: DemoAny[];
   roles: DemoAny[];
   companyProfile: DemoAny;
+  appBranding?: DemoAny;
   departments: DemoAny[];
   positions: DemoAny[];
   grades: DemoAny[];
