@@ -11,7 +11,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from './components/atoms';
 import { GuestRoute, PermissionRoute, ProtectedRoute } from './components/templates/RouteGuards';
-import { LanguageProvider } from './config/i18n/context';
+import { LanguageProvider, useI18n } from './config/i18n/context';
 import { PermissionSubMenuCode } from './data';
 import { AuthProvider } from './features/auth/auth.context';
 import { BrandingProvider } from './features/settings/branding.context';
@@ -73,10 +73,23 @@ const UserCreatePage = lazyPage(() => import('./pages/users/UserCreatePage'), 'U
 const UserDetailPage = lazyPage(() => import('./pages/users/UserDetailPage'), 'UserDetailPage');
 const UsersPage = lazyPage(() => import('./pages/users/UsersPage'), 'UsersPage');
 
-function PageFallback() {
+function FullscreenPageLoader() {
+  const { t } = useI18n();
   return (
-    <div className="flex min-h-[45vh] items-center justify-center">
-      <Spinner size="lg" />
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-50 flex min-h-screen flex-col items-center justify-center gap-4 bg-surface/95 px-6 text-neutral backdrop-blur-xs"
+    >
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-md shadow-primary/10 ring-1 ring-border/60">
+        <Spinner size="lg" className="text-primary" />
+      </div>
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-display text-sm font-semibold text-neutral">{t.common.loading}</p>
+        <div className="h-1 w-40 overflow-hidden rounded-full bg-primary/15">
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -84,7 +97,7 @@ function PageFallback() {
 function RootLayout() {
   return (
     <UnsavedChangesProvider>
-      <Suspense fallback={<PageFallback />}>
+      <Suspense fallback={<FullscreenPageLoader />}>
         <Outlet />
       </Suspense>
       <UnsavedChangesBlocker />
