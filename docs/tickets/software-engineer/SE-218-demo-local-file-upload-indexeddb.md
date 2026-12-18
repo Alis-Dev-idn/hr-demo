@@ -48,6 +48,7 @@ Mengaktifkan seluruh fitur upload & pratinjau file di `hr-demo` dengan penyimpan
 - [x] Verifikasi `tsc --noEmit` (file terkait) & `vite build`, update `CHANGELOG.md`, tutup tiket, dan commit
 
 ## Log Progres
+- 2026-12-18 16:06 — Fix Zod validation error pada `POST /employees/contracts` & `POST /employees/documents`: lengkapi `id`, `employee`, dan `fileUrl` via `serializeContract` & `serializeDocument`. `vite build` lulus (`2.57s`).
 - 2026-12-18 16:07 — Implementasi selesai. `tsc --noEmit` 0 error pada semua file yang dibuat/diubah; `vite build` lulus (`built in 2.51s`). `CHANGELOG.md` dan index tiket diperbarui; tiket ditutup `done`.
 - 2026-12-18 16:02 — Level: standar — Kelas perubahan: `fe`. Tiket dibuat `in-progress` atas persetujuan user.
 
