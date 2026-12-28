@@ -21,6 +21,7 @@ export {
   validateExcelFileSelection,
 } from './ImportModalHelpers';
 export { LanguageSwitcher } from './LanguageSwitcher';
+export { MapAttributionControl } from './MapAttributionControl';
 export { MapLocationPicker } from './MapLocationPicker';
 export { NavItem } from './NavItem';
 export { PageHeader } from './PageHeader';

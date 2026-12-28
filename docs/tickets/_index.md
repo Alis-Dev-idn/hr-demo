@@ -4,7 +4,7 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
-| [SE-236](software-engineer/SE-236-auto-detect-absensi-wajib-gps-dan-map-ui.md) | [TODO Sinkronisasi] Auto-Detect Mode Absensi, Wajib GPS + Reverse Geocode, & Peningkatan `MapLocationPicker` | SE | requirement-change | open | P1 | - | 2026-12-28 |
+| [SE-236](software-engineer/SE-236-auto-detect-absensi-wajib-gps-dan-map-ui.md) | [TODO Sinkronisasi] Auto-Detect Mode Absensi, Wajib GPS + Reverse Geocode, & Peningkatan `MapLocationPicker` | SE | requirement-change | done | P1 | - | 2026-12-28 |
 | [SE-235](software-engineer/SE-235-kelompokkan-form-panjang-dengan-formsection.md) | [TODO Sinkronisasi] Pengelompokan Form Panjang dengan `FormSection` | SE | design-change | done | P1 | - | 2026-12-28 |
 | [SE-234](software-engineer/SE-234-implementasi-bottom-tab-sheet-dan-modularitas.md) | [TODO Sinkronisasi] Mobile Bottom Tab Sheet, `PageHeader` 1-Baris, `BottomSheet` Reusable, & Refactor Modularitas | SE | design-change | done | P1 | - | 2026-12-28 |
 | [SE-233](software-engineer/SE-233-exit-animation-sidebar-dan-menu-navbar.md) | [TODO Sinkronisasi] Exit Animation pada `Sidebar` dan Menu Navbar (`Topbar`, `NotificationBell`) | SE | design-change | done | P1 | - | 2026-12-28 |

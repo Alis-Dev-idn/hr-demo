@@ -39,30 +39,13 @@ import { useAuth } from '../../features/auth/auth.context';
 import { listUsersApi } from '../../features/users/users.api';
 import type { PaginationMeta, UserDto } from '../../features/users/users.schema';
 import { extractApiErrorMessage } from '../../lib/error';
+import { getRequiredBrowserPosition, reverseGeocodePosition } from '../../lib/geolocation';
 import { hasModuleAccess, hasPermission, isAdminOrSuperAdmin } from '../../lib/rbac';
 import { notify, useFeedback } from '../../lib/toast';
 
 import { formatDuration, formatTime, formatTimeWithSeconds, toLocalDateString, toTimeInputValue } from '../../utils';
 
 const PAGE_LIMIT = 5;
-
-function getBrowserPosition(): Promise<{ latitude: number; longitude: number } | null> {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      resolve(null);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          latitude: Number(pos.coords.latitude.toFixed(6)),
-          longitude: Number(pos.coords.longitude.toFixed(6)),
-        }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  });
-}
 
 export function AttendanceLogPage() {
   const { t } = useI18n();
@@ -72,10 +55,9 @@ export function AttendanceLogPage() {
   const [activeTab, setActiveTab] = useState<'logs' | 'wfa-request' | 'wfa-approval' | 'wfa-history'>('logs');
   const [nowStr, setNowStr] = useState(() => formatTimeWithSeconds());
   const [todayStatus, setTodayStatus] = useState<TodayAttendanceStatus | null>(null);
-  const [workMode, setWorkMode] = useState<AttendanceWorkMode>('wfo');
-  const [locationInput, setLocationInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
   const [isClocking, setIsClocking] = useState(false);
+  const [clockingLabel, setClockingLabel] = useState('');
   const canSelfAttend =
     hasModuleAccess(
       user,
@@ -246,21 +228,41 @@ export function AttendanceLogPage() {
     }
   }, [users.length, shifts.length, actorIsAdminOrSuper]);
 
-  const handleClockIn = async () => {
+  const executeClockAction = async (action: 'in' | 'out') => {
     setIsClocking(true);
+    setClockingLabel('Mengambil GPS...');
     setFeedback(null);
     try {
-      const coords = await getBrowserPosition();
-      await clockInApi({
-        workMode,
-        latitude: coords?.latitude ?? null,
-        longitude: coords?.longitude ?? null,
-        location: locationInput.trim() || undefined,
+      const coords = await getRequiredBrowserPosition();
+      const approved = todayStatus?.approvedWfaToday ?? null;
+      const resolvedWorkMode: AttendanceWorkMode =
+        approved?.type === 'wfa' || approved?.type === 'wfh' ? approved.type : 'wfo';
+
+      let resolvedLocation: string;
+      if (approved) {
+        resolvedLocation = `${approved.type.toUpperCase()}: ${approved.locationName}`;
+      } else {
+        setClockingLabel('Mendeteksi lokasi...');
+        resolvedLocation = await reverseGeocodePosition(coords.latitude, coords.longitude);
+      }
+
+      setClockingLabel(t.common.saving);
+      const payload = {
+        workMode: resolvedWorkMode,
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        location: resolvedLocation,
         notes: notesInput.trim() || undefined,
-      });
-      setLocationInput('');
+      };
+
+      if (action === 'in') {
+        await clockInApi(payload);
+        setFeedback({ variant: 'success', message: t.attendance.clockInSuccess });
+      } else {
+        await clockOutApi(payload);
+        setFeedback({ variant: 'success', message: t.attendance.clockOutSuccess });
+      }
       setNotesInput('');
-      setFeedback({ variant: 'success', message: t.attendance.clockInSuccess });
       await loadAll();
     } catch (error) {
       setFeedback({
@@ -269,34 +271,12 @@ export function AttendanceLogPage() {
       });
     } finally {
       setIsClocking(false);
+      setClockingLabel('');
     }
   };
 
-  const handleClockOut = async () => {
-    setIsClocking(true);
-    setFeedback(null);
-    try {
-      const coords = await getBrowserPosition();
-      await clockOutApi({
-        workMode,
-        latitude: coords?.latitude ?? null,
-        longitude: coords?.longitude ?? null,
-        location: locationInput.trim() || undefined,
-        notes: notesInput.trim() || undefined,
-      });
-      setLocationInput('');
-      setNotesInput('');
-      setFeedback({ variant: 'success', message: t.attendance.clockOutSuccess });
-      await loadAll();
-    } catch (error) {
-      setFeedback({
-        variant: 'error',
-        message: extractApiErrorMessage(error, t.errors.unexpected, t.errors.network),
-      });
-    } finally {
-      setIsClocking(false);
-    }
-  };
+  const handleClockIn = () => executeClockAction('in');
+  const handleClockOut = () => executeClockAction('out');
 
   const openWfaModal = (defaultType: WfaType = 'wfa') => {
     setWfaModalError(null);
@@ -527,9 +507,7 @@ export function AttendanceLogPage() {
   const hasClockedIn = Boolean(todayLog?.clockInAt);
   const hasClockedOut = Boolean(todayLog?.clockOutAt);
   const approvedWfaToday = todayStatus?.approvedWfaToday ?? null;
-  const isWfaModeSelected = workMode === 'wfa' || workMode === 'wfh';
-  const isWfaApprovedForSelected =
-    Boolean(approvedWfaToday) && approvedWfaToday?.type === workMode;
+  const effectiveWorkMode = approvedWfaToday?.type ?? 'wfo';
   const pendingWfaApprovals = wfaItems.filter(
     (item) => item.status === 'pending' && item.idUser !== user?.id,
   );
@@ -692,73 +670,39 @@ export function AttendanceLogPage() {
 
             {canCreate && !hasClockedOut && todayStatus?.canAttend !== false && !todayStatus?.isAdminExempt ? (
               <div className="space-y-2.5">
-                {!hasClockedIn ? (
-                  <div className="inline-flex rounded-xl border border-border bg-white p-1">
-                    {(['wfo', 'wfa', 'wfh'] as AttendanceWorkMode[]).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setWorkMode(mode)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-colors ${
-                          workMode === mode
-                            ? 'bg-primary text-white'
-                            : 'text-neutral/70 hover:bg-surface'
-                        }`}
-                      >
-                        {mode}
-                      </button>
-                    ))}
-                  </div>
+                {!hasClockedIn && approvedWfaToday ? (
+                  <p className="inline-flex items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Mode otomatis: {approvedWfaToday.type.toUpperCase()} &middot; {approvedWfaToday.locationName}
+                    </span>
+                  </p>
                 ) : null}
 
-                {!hasClockedIn && isWfaModeSelected && !isWfaApprovedForSelected ? (
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <AlertBanner
-                      variant="info"
-                      message={`Mode ${workMode.toUpperCase()} memerlukan pengajuan yang sudah disetujui untuk hari ini.`}
-                    />
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                  {!hasClockedIn ? (
+                    <Button
+                      onClick={handleClockIn}
+                      isLoading={isClocking}
+                      loadingText={clockingLabel || t.common.saving}
+                      className="w-full sm:w-auto"
+                    >
+                      <LogIn className="h-4 w-4" aria-hidden="true" />
+                      <span>{t.attendance.clockIn} ({effectiveWorkMode.toUpperCase()})</span>
+                    </Button>
+                  ) : (
                     <Button
                       variant="secondary"
-                      onClick={() => openWfaModal(workMode as WfaType)}
-                      className="shrink-0"
+                      onClick={handleClockOut}
+                      isLoading={isClocking}
+                      loadingText={clockingLabel || t.common.saving}
+                      className="w-full sm:w-auto"
                     >
-                      <MapPin className="h-4 w-4" aria-hidden="true" />
-                      <span>Ajukan {workMode.toUpperCase()}</span>
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span>{t.attendance.clockOut}</span>
                     </Button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                    <Input
-                      value={locationInput}
-                      onChange={(e) => setLocationInput(e.target.value)}
-                      placeholder={t.attendance.locationPlaceholder}
-                      className="sm:w-56"
-                      disabled={isClocking}
-                    />
-                    {!hasClockedIn ? (
-                      <Button
-                        onClick={handleClockIn}
-                        isLoading={isClocking}
-                        loadingText={t.common.saving}
-                        className="w-full sm:w-auto"
-                      >
-                        <LogIn className="h-4 w-4" aria-hidden="true" />
-                        <span>{t.attendance.clockIn} ({workMode.toUpperCase()})</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="secondary"
-                        onClick={handleClockOut}
-                        isLoading={isClocking}
-                        loadingText={t.common.saving}
-                        className="w-full sm:w-auto"
-                      >
-                        <LogOut className="h-4 w-4" aria-hidden="true" />
-                        <span>{t.attendance.clockOut}</span>
-                      </Button>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             ) : null}
           </div>
@@ -1321,9 +1265,12 @@ export function AttendanceLogPage() {
           <MapLocationPicker
             latitude={wfaLat}
             longitude={wfaLng}
-            onChange={(lat, lng) => {
+            onChange={(lat, lng, resolvedName) => {
               setWfaLat(lat);
               setWfaLng(lng);
+              if (resolvedName) {
+                setWfaLocationName(resolvedName.slice(0, 150));
+              }
             }}
           />
           <FormField id="wfa-reason" label="Alasan Pengajuan" required>

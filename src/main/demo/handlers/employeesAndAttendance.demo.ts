@@ -385,6 +385,10 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     const log = db.attendanceLogs.find(
       (l) => l.date === todayStr && (l.idUser === actor.idUser || (emp && l.employeeId === emp.id)),
     ) ?? null;
+    const approvedWfaToday =
+      db.wfaRequests.find(
+        (r) => r.idUser === actor.idUser && r.date === todayStr && r.status === 'approved',
+      ) ?? null;
     return {
       date: todayStr,
       isWorkingDay: true,
@@ -395,7 +399,7 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
       holiday: null,
       shift: db.shifts[0] ?? null,
       log,
-      approvedWfaToday: null,
+      approvedWfaToday,
     };
   });
 
@@ -408,6 +412,18 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     if (existing) {
       return existing;
     }
+    const approvedWfa =
+      db.wfaRequests.find(
+        (r) => r.idUser === actor.idUser && r.date === todayStr && r.status === 'approved',
+      ) ?? null;
+    const workMode = approvedWfa?.type ?? body?.workMode ?? 'wfo';
+    const fallbackCoord =
+      typeof body?.latitude === 'number' && typeof body?.longitude === 'number'
+        ? `${body.latitude.toFixed(6)}, ${body.longitude.toFixed(6)}`
+        : 'Kantor Pusat Jakarta';
+    const resolvedLocation = approvedWfa
+      ? `${approvedWfa.type.toUpperCase()}: ${approvedWfa.locationName}`
+      : body?.location ?? body?.locationName ?? fallbackCoord;
     const log = {
       id: generateDemoId('att'),
       ownerId: null,
@@ -420,13 +436,13 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
         employeeNumber: emp?.employeeNumber ?? '-',
       },
       date: todayStr,
-      workMode: body?.workMode ?? 'wfo',
+      workMode,
       clockInAt: nowTs,
       clockOutAt: null,
       status: 'present',
       lateMinutes: 0,
       workMinutes: 0,
-      locationName: body?.location ?? body?.locationName ?? 'Kantor Pusat Jakarta',
+      locationName: resolvedLocation,
       notes: body?.notes ?? null,
       source: 'self',
       createdAt: nowTs,
