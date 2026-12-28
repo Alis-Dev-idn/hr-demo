@@ -1,7 +1,7 @@
 import { CalendarOff, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge, Button, DatePicker, Input, Select } from '../../components/atoms';
-import { ApprovalRowActions, ApprovalStatusBadge, FormField, PageHeader, RejectReasonModal, Tabs } from '../../components/molecules';
+import { ActionMenu, ApprovalRowActions, ApprovalStatusBadge, FormField, PageHeader, RejectReasonModal, Tabs } from '../../components/molecules';
 import { ApprovalHistoryModal, ApprovalListCard, ApprovalPageAlerts, ConfirmDialog, Modal } from '../../components/organisms';
 import { useAttendanceGuard } from '../../lib/use-attendance-guard';
 import { DashboardLayout } from '../../components/templates';
@@ -138,14 +138,20 @@ export function LeaveRequestPage({ defaultTab = 'leaves' }: LeaveRequestPageProp
           subtitle={topTab === 'quotas' ? t.attendance.leaveQuotasSubtitle : t.attendance.leavesSubtitle}
           action={
             topTab === 'leaves' && canCreate ? (
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                disabled={!canAttend}
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.attendance.addLeave}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-leave',
+                    label: t.attendance.addLeave,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    disabled: !canAttend,
+                    onClick: () => setIsModalOpen(true),
+                  },
+                ]}
+              />
             ) : null
           }
         />

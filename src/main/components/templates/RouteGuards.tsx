@@ -8,7 +8,7 @@ import { hasAnyMenuPermission } from '../../lib/rbac';
 import { Button } from '../atoms/Button';
 import { Card } from '../atoms/Card';
 import { Spinner } from '../atoms/Spinner';
-import { DashboardLayout } from './DashboardLayout';
+import { DashboardShell } from './DashboardLayout';
 
 function LoaderBody({ label }: { label: string }) {
   return (
@@ -41,30 +41,27 @@ export function FullscreenPageLoader() {
 
 function AuthenticatedContentLoader() {
   const { t } = useI18n();
-  const { user, logout } = useAuth();
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-neutral"
+    >
+      <LoaderBody label={t.common.loading} />
+    </div>
+  );
+}
+
+export function ProtectedRoute() {
+  const { user, logout, isAuthenticated, isInitializing } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     await logout();
     void navigate('/login', { replace: true });
   };
-
-  return (
-    <DashboardLayout user={user} onLogout={handleLogout}>
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-neutral"
-      >
-        <LoaderBody label={t.common.loading} />
-      </div>
-    </DashboardLayout>
-  );
-}
-
-export function ProtectedRoute() {
-  const { isAuthenticated, isInitializing } = useAuth();
-  const { pathname } = useLocation();
 
   if (isInitializing) {
     return <FullscreenPageLoader />;
@@ -75,9 +72,11 @@ export function ProtectedRoute() {
   }
 
   return (
-    <Suspense key={pathname} fallback={<AuthenticatedContentLoader />}>
-      <Outlet />
-    </Suspense>
+    <DashboardShell user={user} onLogout={handleLogout}>
+      <Suspense key={pathname} fallback={<AuthenticatedContentLoader />}>
+        <Outlet />
+      </Suspense>
+    </DashboardShell>
   );
 }
 

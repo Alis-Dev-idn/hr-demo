@@ -1,7 +1,7 @@
 import { Copy, GripVertical, KeyRound, Plus, Shield, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Badge, Button, Card, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, Tabs } from '../../components/molecules';
 import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -247,13 +247,19 @@ export function RolesPage() {
           subtitle={t.roles.subtitle}
           action={
             activeTab === 'matrix' && canCreate ? (
-              <Button
-                onClick={() => setIsCreateRoleOpen(true)}
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-                <span>{t.roles.addRoleShort}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-role',
+                    label: t.roles.addRoleShort,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => setIsCreateRoleOpen(true),
+                  },
+                ]}
+              />
             ) : null
           }
         />

@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, ClipboardCheck, GripVertical, Plus, Trash2 } fro
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { AsyncSelect, Badge, Button, Card, Checkbox, DatePicker, Select, Skeleton } from '../../components/atoms';
 import { loadEmployeeSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FormField, PageHeader, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, PageHeader, Tabs } from '../../components/molecules';
 import { ConfirmDialog, Modal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -239,10 +239,19 @@ export function OnboardingPage() {
           subtitle={t.hrMod.onboardingSubtitle}
           action={
             canCreate ? (
-              <Button onClick={() => void openModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.hrMod.addOnboarding}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-onboarding',
+                    label: t.hrMod.addOnboarding,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => void openModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />

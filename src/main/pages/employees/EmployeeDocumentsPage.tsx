@@ -2,7 +2,7 @@ import { CheckCircle2, Eye, FileText, Lock, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AsyncSelect, Badge, Button, Card, Checkbox, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
 import { loadEmployeeSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FileUploadField, FormField, PageHeader, Tabs, type TabItem } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FileUploadField, FormField, PageHeader } from '../../components/molecules';
 import { ConfirmDialog, FilePreviewModal, Modal, OrgDateFilterBar } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -53,6 +53,7 @@ export function EmployeeDocumentsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | DocumentCategory>('all');
+  const [draftCategory, setDraftCategory] = useState<'all' | DocumentCategory>('all');
   const [activatingId, setActivatingId] = useState<string | null>(null);
 
   const isAdmin = isAdminOrSuperAdmin(user);
@@ -210,18 +211,20 @@ export function EmployeeDocumentsPage() {
     }
   };
 
-  const categoryTabs: TabItem[] = useMemo(() => {
+  const categoryOptions = useMemo(() => {
     const countOf = (cat: DocumentCategory) => items.filter((d) => d.category === cat).length;
     return [
-      { id: 'all', label: 'Semua', badge: items.length },
-      { id: 'contract', label: 'Kontrak', badge: countOf('contract') },
-      { id: 'id_card', label: 'KTP', badge: countOf('id_card') },
-      { id: 'tax_id', label: 'NPWP', badge: countOf('tax_id') },
-      { id: 'certificate', label: 'Sertifikat', badge: countOf('certificate') },
-      { id: 'signature', label: 'Paraf & TTD', badge: countOf('signature') },
-      { id: 'other', label: 'Lainnya', badge: countOf('other') },
+      { value: 'all', label: `Semua Jenis (${items.length})` },
+      { value: 'contract', label: `Kontrak (${countOf('contract')})` },
+      { value: 'id_card', label: `KTP (${countOf('id_card')})` },
+      { value: 'tax_id', label: `NPWP (${countOf('tax_id')})` },
+      { value: 'certificate', label: `Sertifikat (${countOf('certificate')})` },
+      { value: 'signature', label: `Paraf & TTD (${countOf('signature')})` },
+      { value: 'other', label: `Lainnya (${countOf('other')})` },
     ];
   }, [items]);
+
+  const effectiveHasActiveFilter = hasActiveFilter || activeCategoryTab !== 'all';
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -271,21 +274,24 @@ export function EmployeeDocumentsPage() {
           subtitle={t.hrMod.documentsSubtitle}
           action={
             canCreate ? (
-              <Button onClick={() => void openModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.hrMod.addDocument}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-document',
+                    label: t.hrMod.addDocument,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => void openModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />
 
         {feedback ? <AlertBanner variant={feedback.variant} message={feedback.message} /> : null}
-
-        <Tabs
-          items={categoryTabs}
-          activeId={activeCategoryTab}
-          onChange={(id) => setActiveCategoryTab(id as 'all' | DocumentCategory)}
-        />
 
         <Card padding="none" className="overflow-hidden">
           <OrgDateFilterBar
@@ -296,6 +302,23 @@ export function EmployeeDocumentsPage() {
             clearLabel={t.common.clear}
             departmentLabel={t.hrMod.departmentLabel}
             positionLabel={t.hrMod.positionLabel}
+            extraActiveCount={activeCategoryTab !== 'all' ? 1 : 0}
+            onOpenExtra={() => setDraftCategory(activeCategoryTab)}
+            onApplyExtra={() => setActiveCategoryTab(draftCategory)}
+            onResetExtra={() => {
+              setDraftCategory('all');
+              setActiveCategoryTab('all');
+            }}
+            extraFilters={() => (
+              <Select
+                value={draftCategory}
+                onChange={(val) => setDraftCategory((val || 'all') as 'all' | DocumentCategory)}
+                ariaLabel={t.hrMod.docCategory}
+                options={categoryOptions}
+                isClearable={false}
+                className="w-full"
+              />
+            )}
           />
 
           {isLoading ? (
@@ -306,15 +329,24 @@ export function EmployeeDocumentsPage() {
             <div className="p-6">
               <EmptyState
                 icon={<FileText className="h-5 w-5" />}
-                title={hasActiveFilter ? 'Tidak ada dokumen yang sesuai filter' : t.hrMod.docsEmpty}
+                title={effectiveHasActiveFilter ? 'Tidak ada dokumen yang sesuai filter' : t.hrMod.docsEmpty}
                 description={
-                  hasActiveFilter
-                    ? 'Ubah atau reset filter pencarian, departemen, jabatan, atau tanggal.'
+                  effectiveHasActiveFilter
+                    ? 'Ubah atau reset filter pencarian, jenis dokumen, departemen, jabatan, atau tanggal.'
                     : t.hrMod.documentsSubtitle
                 }
                 action={
-                  hasActiveFilter ? (
-                    <Button type="button" variant="secondary" size="sm" onClick={resetFilters}>
+                  effectiveHasActiveFilter ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        resetFilters();
+                        setActiveCategoryTab('all');
+                        setDraftCategory('all');
+                      }}
+                    >
                       Reset Filter
                     </Button>
                   ) : undefined
@@ -374,25 +406,26 @@ export function EmployeeDocumentsPage() {
                       </td>
                       <td className="px-6 py-4 text-xs text-neutral/70 tabular-nums">{item.expiresAt || '—'}</td>
                       <td className="px-6 py-4 text-right">
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          {item.category === 'signature' && !item.isActiveSignature && !isLocked && canUpdate ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              isLoading={activatingId === item.id}
-                              onClick={() => void handleActivateSignature(item.id)}
-                              className="h-8 px-2.5 text-xs text-primary"
-                            >
-                              <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                              Jadikan Aktif
-                            </Button>
-                          ) : null}
-                          {canDelete && !isLocked ? (
-                            <Button variant="ghost" onClick={() => setDeletingId(item.id)} className="h-9 w-9 p-0 text-danger hover:bg-danger/10">
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          ) : null}
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'activate-signature',
+                              label: 'Jadikan Aktif',
+                              icon: <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />,
+                              isLoading: activatingId === item.id,
+                              onClick: () => void handleActivateSignature(item.id),
+                              hidden: !(item.category === 'signature' && !item.isActiveSignature && !isLocked && canUpdate),
+                            },
+                            {
+                              key: 'delete',
+                              label: t.common.delete,
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              onClick: () => setDeletingId(item.id),
+                              hidden: !(canDelete && !isLocked),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                     );

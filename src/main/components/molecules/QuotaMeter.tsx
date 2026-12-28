@@ -1,7 +1,8 @@
 import { AlertTriangle, Gauge, Infinity as InfinityIcon } from 'lucide-react';
 import { useI18n } from '../../config/i18n/context';
 import type { UserQuotaInfo } from '../../features/auth/auth.schema';
-import { Badge } from '../atoms';
+import { Badge, RollingNumber } from '../atoms';
+import { InfoTooltip } from './InfoTooltip';
 
 interface QuotaMeterProps {
   quotaInfo: UserQuotaInfo;
@@ -69,27 +70,22 @@ export function QuotaMeter({
               <Gauge className="h-4 w-4" aria-hidden="true" />
             )}
           </div>
-          <div>
+          <div className="flex items-center gap-1.5">
             <p className="font-display text-sm font-semibold text-neutral">{resolvedTitle}</p>
-            {variant === 'banner' && !hideHint && resolvedHint ? (
-              <p className="text-xs text-neutral/60">{resolvedHint}</p>
-            ) : null}
+            {!hideHint && resolvedHint ? <InfoTooltip content={resolvedHint} /> : null}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isUnlimited ? (
             <Badge variant="tertiary" className="tabular-nums">
-              {hideUnlimitedLabel
-                ? t.users.quotaActiveCount.replace('{used}', String(used))
-                : `${t.users.quotaActiveCount.replace('{used}', String(used))} · ${t.users.quotaUnlimited}`}
+              <RollingNumber value={used} />
+              {hideUnlimitedLabel ? ' aktif' : ` aktif · ${t.users.quotaUnlimited}`}
             </Badge>
           ) : (
             <>
               <span className="text-sm font-semibold text-neutral tabular-nums">
-                {t.users.quotaUsedOfMax
-                  .replace('{used}', String(used))
-                  .replace('{max}', String(limit))}
+                <RollingNumber value={used} /> / {limit}
               </span>
               <Badge
                 variant={badgeVariant}

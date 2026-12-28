@@ -8,6 +8,7 @@ export { CurrencyInput } from './CurrencyInput';
 export { DatePicker } from './DatePicker';
 export { Input } from './Input';
 export { MultiSelect, Select, type SelectOption } from './Select';
+export { RollingNumber } from './RollingNumber';
 export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';
 export { Switch } from './Switch';

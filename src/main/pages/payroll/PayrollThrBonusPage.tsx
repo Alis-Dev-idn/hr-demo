@@ -3,7 +3,7 @@ import { Gift, Pencil, Plus, Send } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, ApprovalRowActions, EmptyState, PageHeader, RejectReasonModal, SearchInput } from '../../components/molecules';
+import { ActionMenu, AlertBanner, ApprovalRowActions, EmptyState, PageHeader, RejectReasonModal, SearchInput } from '../../components/molecules';
 import { ApprovalHistoryModal, ConfirmDialog, ResponsiveFilterBar } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -227,10 +227,19 @@ export function PayrollThrBonusPage() {
           subtitle="Kelola THR Keagamaan/Tahunan proporsional masa kerja dan bonus kinerja pegawai dengan alur persetujuan."
           action={
             canCreate ? (
-              <Button variant="primary" onClick={() => navigate('/payroll/thr-bonus/new', { state: buildReturnState(location) })}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Buat THR / Bonus
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'create-thr',
+                    label: 'Buat THR / Bonus',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => navigate('/payroll/thr-bonus/new', { state: buildReturnState(location) }),
+                  },
+                ]}
+              />
             ) : undefined
           }
         />

@@ -3,7 +3,7 @@ import { ArrowLeft, Calculator, Save, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, Checkbox, CurrencyInput, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, CardToolbar, FormField, PageHeader, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, CardToolbar, FormField, PageHeader, Tabs } from '../../components/molecules';
 import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -133,14 +133,21 @@ export function PayrollTaxBpjsPage({ embedded = false }: { embedded?: boolean })
             subtitle="Konfigurasi tarif BPJS Kesehatan/Ketenagakerjaan dan aturan PPh 21 (TER 2024+ / Progresif Pasal 17)."
             action={
               canUpdate ? (
-                <Button
-                  variant="primary"
-                  disabled={isSaving || isLoading}
-                  onClick={() => setIsConfirmSaveOpen(true)}
-                >
-                  <Save className="mr-1.5 h-4 w-4" />
-                  {isSaving ? 'Menyimpan...' : 'Simpan Pengaturan'}
-                </Button>
+                <ActionMenu
+                  alwaysMenu
+                  size="md"
+                  triggerVariant="ghost"
+                  items={[
+                    {
+                      key: 'save',
+                      label: isSaving ? 'Menyimpan...' : 'Simpan Pengaturan',
+                      icon: <Save className="h-4 w-4" aria-hidden="true" />,
+                      isLoading: isSaving,
+                      disabled: isSaving || isLoading,
+                      onClick: () => setIsConfirmSaveOpen(true),
+                    },
+                  ]}
+                />
               ) : undefined
             }
           />
@@ -168,6 +175,7 @@ export function PayrollTaxBpjsPage({ embedded = false }: { embedded?: boolean })
               left={
                 <Tabs
                   variant="segmented"
+                  mobilePlacement="inline"
                   items={[
                     { id: 'bpjs', label: 'Tarif BPJS' },
                     { id: 'pph21', label: 'PPh 21 & PTKP' },
@@ -396,6 +404,7 @@ export function PayrollTaxBpjsPage({ embedded = false }: { embedded?: boolean })
                 <div className="space-y-4">
                   <Tabs
                     variant="segmented"
+                    mobilePlacement="inline"
                     activeId={simMode}
                     onChange={(id) => {
                       setSimMode(id as 'bpjs' | 'pph21');

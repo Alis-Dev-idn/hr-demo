@@ -1,8 +1,8 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card } from '../../components/atoms';
-import { PageHeader } from '../../components/molecules';
+import { Card } from '../../components/atoms';
+import { ActionMenu, PageHeader } from '../../components/molecules';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { AttendanceExcelImportModal } from '../../features/attendance/AttendanceExcelImportModal';
@@ -30,10 +30,19 @@ export function AttendanceImportPage() {
           title="Import Absensi Harian dari Excel"
           subtitle="Unggah file Excel rekap absensi, tinjau pemetaan pegawai, lalu simpan ke log absensi."
           action={
-            <Button variant="secondary" onClick={() => navigate('/attendance/logs')}>
-              <ArrowLeft className="mr-1.5 h-4 w-4" />
-              Kembali ke Log Absensi
-            </Button>
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'back',
+                  label: 'Kembali ke Log Absensi',
+                  icon: <ArrowLeft className="h-4 w-4" aria-hidden="true" />,
+                  onClick: () => navigate('/attendance/logs'),
+                },
+              ]}
+            />
           }
         />
 

@@ -1,9 +1,11 @@
 import { Briefcase, Download, Eye, EyeOff, FileSpreadsheet, KeyRound, Plus, ShieldCheck, Trash2, UserCog, UserPlus } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { SPRING_SNAPPY } from '../../lib/motion';
 import { AsyncSelect, Badge, Button, Card, Checkbox, DatePicker, Input, MultiSelect, Select, Skeleton, Switch } from '../../components/atoms';
 import { loadEmployeeSelectOptions, loadUserSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FormField, PageHeader, Pagination, QuotaMeter, RegionAddressFields, SearchInput, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, PageHeader, Pagination, QuotaMeter, RegionAddressFields, SearchInput, Tabs } from '../../components/molecules';
 import { ConfirmDialog, Modal, ResponsiveFilterBar } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -519,42 +521,39 @@ export function EmployeesPage() {
           title={t.hrMod.employeesTitle}
           subtitle={t.hrMod.employeesSubtitle}
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              {canExportEmployees ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setConfirmExportOpen(true)}
-                  isLoading={isExporting}
-                  className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Export Excel</span>
-                </Button>
-              ) : null}
-              {canImportEmployees ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => navigate('/employees/import')}
-                  disabled={isEmpQuotaFull}
-                  className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-                >
-                  <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-                  <span>Import Excel</span>
-                </Button>
-              ) : null}
-              {canCreate ? (
-                <Button
-                  onClick={() => navigate('/employees/new')}
-                  disabled={isEmpQuotaFull}
-                  className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.hrMod.addEmployee}</span>
-                </Button>
-              ) : null}
-            </div>
+            canExportEmployees || canImportEmployees || canCreate ? (
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add',
+                    label: t.hrMod.addEmployee,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    disabled: isEmpQuotaFull,
+                    onClick: () => navigate('/employees/new'),
+                    hidden: !canCreate,
+                  },
+                  {
+                    key: 'import',
+                    label: 'Import Excel',
+                    icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                    disabled: isEmpQuotaFull,
+                    onClick: () => navigate('/employees/import'),
+                    hidden: !canImportEmployees,
+                  },
+                  {
+                    key: 'export',
+                    label: isExporting ? 'Menyiapkan Excel...' : 'Export Excel',
+                    icon: <Download className="h-4 w-4" aria-hidden="true" />,
+                    isLoading: isExporting,
+                    onClick: () => setConfirmExportOpen(true),
+                    hidden: !canExportEmployees,
+                  },
+                ]}
+              />
+            ) : null
           }
         />
 
@@ -681,8 +680,15 @@ export function EmployeesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border bg-white">
-                    {items.map((item) => (
-                      <tr key={item.id} className="hover:bg-surface/40">
+                    {items.map((item, idx) => (
+                      <motion.tr
+                        key={item.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ ...SPRING_SNAPPY, delay: Math.min(idx, 12) * 0.035 }}
+                        className="hover:bg-surface/40"
+                      >
                         <td className="px-6 py-4"><Badge variant="neutral" className="tabular-nums">{item.employeeNumber}</Badge></td>
                         <td className="px-6 py-4">
                           <p className="font-semibold text-neutral">{item.fullName}</p>
@@ -714,45 +720,39 @@ export function EmployeesPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                navigate(`/employees/${item.id}`, {
-                                  state: buildReturnState(location, 'Kembali ke Daftar Pegawai'),
-                                })
-                              }
-                              title={canUpdate ? 'Detail / Edit' : 'Detail'}
-                              aria-label={`${canUpdate ? 'Detail / Edit' : 'Detail'} ${item.fullName}`}
-                              className="h-8 w-8 p-0 text-primary hover:bg-primary/10"
-                            >
-                              <Eye className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                            {item.idUser && canReadUsers ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
+                          <ActionMenu
+                            items={[
+                              {
+                                key: 'detail',
+                                label: canUpdate ? 'Detail / Edit' : 'Detail',
+                                icon: <Eye className="h-4 w-4 text-primary" aria-hidden="true" />,
+                                onClick: () =>
+                                  navigate(`/employees/${item.id}`, {
+                                    state: buildReturnState(location, 'Kembali ke Daftar Pegawai'),
+                                  }),
+                              },
+                              {
+                                key: 'user-account',
+                                label: 'Atur Akun User',
+                                icon: <UserCog className="h-4 w-4 text-secondary" aria-hidden="true" />,
+                                onClick: () =>
                                   navigate(`/users/${item.idUser}`, {
                                     state: buildReturnState(location, 'Kembali ke Daftar Pegawai'),
-                                  })
-                                }
-                                title="Atur Akun User"
-                                aria-label={`Atur Akun User ${item.fullName}`}
-                                className="h-8 w-8 p-0 text-secondary hover:bg-secondary/10"
-                              >
-                                <UserCog className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            ) : null}
-                            {canDelete ? (
-                              <Button variant="ghost" onClick={() => setDeleting(item)} className="h-8 w-8 p-0 text-danger hover:bg-danger/10">
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            ) : null}
-                          </div>
+                                  }),
+                                hidden: !(item.idUser && canReadUsers),
+                              },
+                              {
+                                key: 'delete',
+                                label: t.common.delete,
+                                icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                variant: 'danger',
+                                onClick: () => setDeleting(item),
+                                hidden: !canDelete,
+                              },
+                            ]}
+                          />
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>
@@ -782,6 +782,7 @@ export function EmployeesPage() {
           ) : null}
           <Tabs
             variant="segmented"
+            mobilePlacement="inline"
             activeId={modalTab}
             onChange={(id) => setModalTab(id as 'core' | 'personal' | 'history')}
             items={[
@@ -1035,6 +1036,7 @@ export function EmployeesPage() {
                 </div>
                 <Tabs
                   variant="segmented"
+                  mobilePlacement="inline"
                   activeId={createAccount ? 'new' : 'existing'}
                   onChange={(mode) => setCreateAccount(mode === 'new')}
                   items={[

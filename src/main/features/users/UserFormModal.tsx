@@ -1,6 +1,7 @@
+import { Gauge } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Checkbox, Input, Select, Switch } from '../../components/atoms';
-import { AlertBanner, FormField, QuotaMeter } from '../../components/molecules';
+import { AlertBanner, FormField, FormSection, QuotaMeter } from '../../components/molecules';
 import { Modal } from '../../components/organisms';
 import { useI18n } from '../../config/i18n/context';
 import { extractApiErrorMessage } from '../../lib/error';
@@ -332,7 +333,7 @@ export function UserFormModal({
         </FormField>
 
         {showQuotaConfig ? (
-          <div className="animate-card-enter space-y-3 rounded-xl border border-border bg-surface/50 p-3.5">
+          <FormSection title="Batas Kuota (User & Pegawai)" icon={<Gauge className="h-4 w-4" />} defaultOpen>
             {(
               [
                 {
@@ -388,7 +389,7 @@ export function UserFormModal({
                 ) : null}
               </div>
             ))}
-          </div>
+          </FormSection>
         ) : null}
 
         {isEdit ? (

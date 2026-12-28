@@ -2,6 +2,7 @@ import { Building2, Crown, GitBranch, Network, UserCog, Users } from 'lucide-rea
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Badge, Button, Card, Checkbox, Select, Skeleton } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   EmptyState,
   FormField,
@@ -289,10 +290,19 @@ export function OrgChartPage() {
           subtitle={t.hrMod.orgChartSubtitle}
           action={
             canUpdate && items.length > 1 ? (
-              <Button onClick={() => openTeamModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <UserCog className="h-4 w-4" aria-hidden="true" />
-                <span>Atur Tim / Bawahan</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'manage-team',
+                    label: 'Atur Tim / Bawahan',
+                    icon: <UserCog className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openTeamModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />

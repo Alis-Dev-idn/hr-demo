@@ -32,6 +32,7 @@ hr-frontend/
     │   ├── http.ts                   # Axios instance + single-flight refresh interceptor
     │   ├── rbac.ts                   # Helper isSuperAdmin, hasPermission, filter akses
     │   ├── master-data-filter.ts     # Helper filter cascading Departemen -> Jabatan -> Golongan & Lokasi
+    │   ├── motion.ts                 # Konfigurasi spring & stagger variants (motion)
     │   └── error.ts                  # Ekstraksi pesan error API terstruktur
     ├── features/
     │   ├── auth/
@@ -50,8 +51,8 @@ hr-frontend/
     │       ├── PermissionFormModal.tsx # Modal Tambah/Edit Master Permission
     │       └── PermissionMasterTab.tsx # Tab CRUD Master Permission
     ├── components/
-    │   ├── atoms/                    # BrandLogo, Card, Button, Input, Select, Checkbox, Switch, Badge, Spinner, Skeleton + index.ts
-    │   ├── molecules/                # FormField, LanguageSwitcher, AlertBanner, UserChip, NavItem, SearchInput, Pagination, Tabs, EmptyState + index.ts
+    │   ├── atoms/                    # BrandLogo, Card, Button, Input, Select, Checkbox, Switch, Badge, RollingNumber, Spinner, Skeleton + index.ts
+    │   ├── molecules/                # ActionMenu, BottomSheet, FormSection, InfoTooltip, FormField, LanguageSwitcher, AlertBanner, UserChip, NavItem, SearchInput, Pagination, Tabs, EmptyState + index.ts
     │   ├── organisms/                # AuthCard, Sidebar, Topbar, ConfirmDialog, Modal, WelcomeCard, EmptyWorkspaceCard + index.ts
     │   └── templates/                # AuthLayout, DashboardLayout, RouteGuards + index.ts
     └── pages/

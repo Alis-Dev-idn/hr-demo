@@ -3,13 +3,13 @@
 | Field | Nilai |
 |---|---|
 | Peran | Software Engineer |
-| Status | open |
+| Status | done |
 | Jenis | design-change |
 | Prioritas | P1 |
 | Induk | - |
 | Dari | User (sinkronisasi dari `hr-frontend` `SE-229`) |
 | Dibuat | 2026-12-28 |
-| Update | 2026-12-28 11:20 |
+| Update | 2026-12-28 12:00 |
 
 ## Tugas
 Menyamakan komponen `InfoTooltip`, penyederhanaan teks detail, mobile bottom-sheet exit animation, dan 5 pola animasi `motion` dari `hr-frontend` (`SE-229`) ke `hr-demo`:
@@ -23,18 +23,19 @@ Menyamakan komponen `InfoTooltip`, penyederhanaan teks detail, mobile bottom-she
 - Tiket `hr-frontend`: `../hr-frontend/docs/tickets/software-engineer/SE-229-infotooltip-ringkas-teks-dan-motion-ui.md`
 
 ## Checklist Pengerjaan
-- [ ] Install `motion` & pasang `<MotionConfig reducedMotion="user">` di `App.tsx`.
-- [ ] Buat `motion.ts`, `RollingNumber.tsx`, `InfoTooltip.tsx`.
-- [ ] Update `Button.tsx`, `ActionMenu.tsx`, `ResponsiveFilterBar.tsx`, `Modal.tsx`.
-- [ ] Update `QuotaMeter.tsx`, `FormField.tsx`, `id.ts`, dan ringkas teks detail di halaman terkait.
-- [ ] Terapkan stagger, layout animation, & `RollingNumber` di Dashboard & list utama.
-- [ ] Verifikasi build, update `CHANGELOG.md`, dan hapus dari daftar TODO aktif di `.agent/memory/project.md`.
+- [x] Install `motion` & pasang `<MotionConfig reducedMotion="user">` di `App.tsx`.
+- [x] Buat `motion.ts`, `RollingNumber.tsx`, `InfoTooltip.tsx`.
+- [x] Update `Button.tsx`, `ActionMenu.tsx`, `ResponsiveFilterBar.tsx`, `Modal.tsx`.
+- [x] Update `QuotaMeter.tsx`, `FormField.tsx`, `id.ts`, dan ringkas teks detail di halaman terkait.
+- [x] Terapkan stagger, layout animation, & `RollingNumber` di Dashboard & list utama.
+- [x] Verifikasi build, update `CHANGELOG.md`, dan hapus dari daftar TODO aktif di `.agent/memory/project.md`.
 
 ## Log Progres
 - 2026-12-28 11:20 — Tiket TODO dibuat untuk sinkronisasi dengan `hr-frontend` (`SE-229`).
+- 2026-12-28 12:00 — Seluruh implementasi `motion`, `InfoTooltip`, `RollingNumber`, dan penyederhanaan teks detail selesai di `hr-demo`.
 
 ## Hasil
-- Ringkasan:
-- Artefak:
-- Verifikasi:
-- Handoff:
+- Ringkasan: Package `motion` terpasang, `<MotionConfig reducedMotion="user">` aktif di `App.tsx`, `InfoTooltip`, `RollingNumber`, morph/spring `Button`, mobile bottom-sheet exit animation, stagger & layout animations, serta penyederhanaan teks detail (`id.ts`, `QuotaMeter`, `FormField`, dan halaman terkait) sudah disinkronkan.
+- Artefak: `package.json`, `src/main/App.tsx`, `src/main/lib/motion.ts`, `RollingNumber.tsx`, `InfoTooltip.tsx`, `Button.tsx`, `Modal.tsx`, `ResponsiveFilterBar.tsx`, `QuotaMeter.tsx`, `FormField.tsx`, `src/main/config/i18n/id.ts`.
+- Verifikasi: `vite build` lulus (`✓ built in 711ms`, exit code 0); 0 error TypeScript pada file baru/terubah.
+- Handoff: Selesai.

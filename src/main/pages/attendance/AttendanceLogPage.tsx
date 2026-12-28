@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useNavigate } from 'react-router-dom';
 import { AsyncSelect, Badge, Button, Card, DatePicker, Input, Select, Skeleton, TimePicker } from '../../components/atoms';
 import { loadEmployeeUserSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FormField, MapLocationPicker, PageHeader, Pagination, RejectReasonModal, SearchInput, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, MapLocationPicker, PageHeader, Pagination, RejectReasonModal, SearchInput, Tabs } from '../../components/molecules';
 import { ApprovalHistoryModal, ConfirmDialog, LocationPreviewModal, Modal, ResponsiveFilterBar, type LocationPreviewData } from '../../components/organisms';
 import { useMobileFilterDraft } from '../../lib/use-mobile-filter-draft';
 import { DashboardLayout } from '../../components/templates';
@@ -578,36 +578,37 @@ export function AttendanceLogPage() {
           title={t.attendance.logsTitle}
           subtitle={t.attendance.logsSubtitle}
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              {canCreate ? (
-                <Button
-                  variant="ghost"
-                  onClick={() => openWfaModal('wfa')}
-                  disabled={todayStatus?.canAttend === false}
-                  className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  <span>Ajukan WFA / WFH</span>
-                </Button>
-              ) : null}
-              {canImportAttendance ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => navigate('/attendance/import')}
-                  className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-                >
-                  <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-                  <span>Import Excel</span>
-                </Button>
-              ) : null}
-              {canManualAttendance ? (
-                <Button onClick={() => openLogModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.attendance.addManualLog}</span>
-                </Button>
-              ) : null}
-            </div>
+            canCreate || canImportAttendance || canManualAttendance ? (
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'wfa',
+                    label: 'Ajukan WFA / WFH',
+                    icon: <MapPin className="h-4 w-4" aria-hidden="true" />,
+                    disabled: todayStatus?.canAttend === false,
+                    onClick: () => openWfaModal('wfa'),
+                    hidden: !canCreate,
+                  },
+                  {
+                    key: 'import',
+                    label: 'Import Excel',
+                    icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => navigate('/attendance/import'),
+                    hidden: !canImportAttendance,
+                  },
+                  {
+                    key: 'manual',
+                    label: t.attendance.addManualLog,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openLogModal(),
+                    hidden: !canManualAttendance,
+                  },
+                ]}
+              />
+            ) : null
           }
         />
 
@@ -981,22 +982,25 @@ export function AttendanceLogPage() {
                           {actorIsAdminOrSuper && (canUpdate || canDelete) ? (
                             <td className="px-6 py-4 text-right">
                               {item.status !== 'not_logged' ? (
-                                <div className="inline-flex items-center gap-1">
-                                  {canUpdate ? (
-                                    <Button variant="ghost" onClick={() => openLogModal(item)} className="h-9 w-9 p-0">
-                                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                                    </Button>
-                                  ) : null}
-                                  {canDelete ? (
-                                    <Button
-                                      variant="ghost"
-                                      onClick={() => setDeletingLog(item)}
-                                      className="h-9 w-9 p-0 text-danger hover:bg-danger/10"
-                                    >
-                                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                    </Button>
-                                  ) : null}
-                                </div>
+                                <ActionMenu
+                                  items={[
+                                    {
+                                      key: 'edit',
+                                      label: t.common.edit,
+                                      icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                                      onClick: () => openLogModal(item),
+                                      hidden: !canUpdate,
+                                    },
+                                    {
+                                      key: 'delete',
+                                      label: t.common.delete,
+                                      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                      variant: 'danger',
+                                      onClick: () => setDeletingLog(item),
+                                      hidden: !canDelete,
+                                    },
+                                  ]}
+                                />
                               ) : canCreate ? (
                                 <Button
                                   variant="ghost"
@@ -1201,55 +1205,54 @@ export function AttendanceLogPage() {
                             </Badge>
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <div className="inline-flex items-center gap-1">
-                              <Button
-                                variant="ghost"
-                                onClick={() => setDetailWfa(item)}
-                                aria-label="Detail & Riwayat Approval"
-                                title="Detail & Riwayat Approval"
-                                className="h-9 w-9 p-0 text-neutral/70 hover:bg-surface"
-                              >
-                                <Eye className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                              {activeTab === 'wfa-approval' &&
-                              canApproveWfa &&
-                              item.status === 'pending' &&
-                              item.idUser !== user?.id ? (
-                                <>
-                                  <Button
-                                    variant="ghost"
-                                    onClick={() => void handleReviewWfa(item.id, 'approved')}
-                                    aria-label={t.attendance.approve}
-                                    className="h-9 px-2.5 text-xs text-primary hover:bg-primary/10"
-                                  >
-                                    <Check className="h-4 w-4" aria-hidden="true" />
-                                    <span>{t.attendance.approve}</span>
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    onClick={() => setRejectingWfa(item)}
-                                    aria-label={t.attendance.reject}
-                                    className="h-9 px-2.5 text-xs text-danger hover:bg-danger/10"
-                                  >
-                                    <X className="h-4 w-4" aria-hidden="true" />
-                                    <span>{t.attendance.reject}</span>
-                                  </Button>
-                                </>
-                              ) : null}
-                              {activeTab === 'wfa-request' &&
-                              canDelete &&
-                              item.status === 'pending' &&
-                              item.idUser === user?.id ? (
-                                <Button
-                                  variant="ghost"
-                                  onClick={() => setDeletingWfa(item)}
-                                  aria-label={t.common.delete}
-                                  className="h-9 w-9 p-0 text-danger hover:bg-danger/10"
-                                >
-                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                </Button>
-                              ) : null}
-                            </div>
+                            <ActionMenu
+                              items={[
+                                {
+                                  key: 'detail',
+                                  label: 'Detail & Riwayat Approval',
+                                  icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+                                  onClick: () => setDetailWfa(item),
+                                },
+                                {
+                                  key: 'approve',
+                                  label: t.attendance.approve,
+                                  icon: <Check className="h-4 w-4 text-primary" aria-hidden="true" />,
+                                  onClick: () => void handleReviewWfa(item.id, 'approved'),
+                                  hidden: !(
+                                    activeTab === 'wfa-approval' &&
+                                    canApproveWfa &&
+                                    item.status === 'pending' &&
+                                    item.idUser !== user?.id
+                                  ),
+                                },
+                                {
+                                  key: 'reject',
+                                  label: t.attendance.reject,
+                                  icon: <X className="h-4 w-4" aria-hidden="true" />,
+                                  variant: 'danger',
+                                  onClick: () => setRejectingWfa(item),
+                                  hidden: !(
+                                    activeTab === 'wfa-approval' &&
+                                    canApproveWfa &&
+                                    item.status === 'pending' &&
+                                    item.idUser !== user?.id
+                                  ),
+                                },
+                                {
+                                  key: 'delete',
+                                  label: t.common.delete,
+                                  icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                  variant: 'danger',
+                                  onClick: () => setDeletingWfa(item),
+                                  hidden: !(
+                                    activeTab === 'wfa-request' &&
+                                    canDelete &&
+                                    item.status === 'pending' &&
+                                    item.idUser === user?.id
+                                  ),
+                                },
+                              ]}
+                            />
                           </td>
                         </tr>
                       ))}

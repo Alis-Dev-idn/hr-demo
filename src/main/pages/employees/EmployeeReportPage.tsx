@@ -2,6 +2,7 @@ import { Building2, Clock, FileSpreadsheet, RotateCcw, UserCheck, Users, UserX }
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Card, Select, Skeleton } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   EmptyState,
   PageHeader,
@@ -168,20 +169,24 @@ export function EmployeeReportPage() {
           title="Laporan Pegawai"
           subtitle="Ringkasan demografi, status kepegawaian, dan distribusi departemen."
           action={
-            <Button
-              variant="secondary"
-              isLoading={isExportingExcel}
-              loadingText="Menyiapkan..."
-              disabled={!report || (report.summary.totalEmployees ?? 0) === 0 || isExportingExcel}
-              onClick={() => {
-                if (isExportingExcel) return;
-                setConfirmExportOpen(true);
-              }}
-              className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-            >
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              <span>Export Excel</span>
-            </Button>
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'export-excel',
+                  label: isExportingExcel ? 'Menyiapkan...' : 'Export Excel',
+                  icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                  isLoading: isExportingExcel,
+                  disabled: !report || (report.summary.totalEmployees ?? 0) === 0 || isExportingExcel,
+                  onClick: () => {
+                    if (isExportingExcel) return;
+                    setConfirmExportOpen(true);
+                  },
+                },
+              ]}
+            />
           }
         />
 

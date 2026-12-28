@@ -1,8 +1,10 @@
 import { LogOut, Menu, Palette, Settings, UserCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../../config/i18n/context';
 import type { UserProfile } from '../../features/auth/auth.schema';
+import { SPRING_POPOVER } from '../../lib/motion';
 import { isAdminOrSuperAdmin } from '../../lib/rbac';
 import { Badge } from '../atoms/Badge';
 import { GlobalMenuSearch } from '../molecules/GlobalMenuSearch';
@@ -165,12 +167,17 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
             )}
           </button>
 
-          {isMenuOpen ? (
-            <div
-              role="menu"
-              aria-label={t.nav.profileMenuLabel}
-              className="animate-dialog-enter absolute right-0 top-full mt-3 w-60 origin-top-right overflow-hidden rounded-2xl border border-border bg-white text-neutral shadow-xl"
-            >
+          <AnimatePresence>
+            {isMenuOpen ? (
+              <motion.div
+                role="menu"
+                aria-label={t.nav.profileMenuLabel}
+                initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                transition={SPRING_POPOVER}
+                className="absolute right-0 top-full mt-3 w-60 origin-top-right overflow-hidden rounded-2xl border border-border bg-white text-neutral shadow-xl"
+              >
               {user ? (
                 <div className="border-b border-border bg-surface/60 px-4 py-3">
                   <p className="truncate text-sm font-bold text-neutral">@{user.username}</p>
@@ -232,8 +239,9 @@ export function Topbar({ user, onOpenMenu, onRequestLogout }: TopbarProps) {
                   <span>{t.common.logout}</span>
                 </button>
               </div>
-            </div>
-          ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
 
         <NotificationBell />

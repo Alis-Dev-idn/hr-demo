@@ -3,13 +3,13 @@
 | Field | Nilai |
 |---|---|
 | Peran | Software Engineer |
-| Status | open |
+| Status | done |
 | Jenis | design-change |
 | Prioritas | P1 |
 | Induk | - |
 | Dari | User (sinkronisasi dari `hr-frontend` `SE-228` / `UI-039`) |
 | Dibuat | 2026-12-28 |
-| Update | 2026-12-28 10:45 |
+| Update | 2026-12-28 12:00 |
 
 ## Tugas
 Menyamakan tampilan dan perilaku tombol aksi di `hr-demo` dengan `hr-frontend` (`UI-039`, `SE-228`, commit `32e07e7`):
@@ -32,26 +32,27 @@ Menyamakan tampilan dan perilaku tombol aksi di `hr-demo` dengan `hr-frontend` (
 <!-- Level: standar -->
 
 ## Kriteria Selesai
-- [ ] `ActionMenu.tsx` dibuat dan diekspor dari `src/main/components/molecules/index.ts`.
-- [ ] `ApprovalRowActions.tsx`, `MonitoringDashboardView.tsx`, `PermissionMasterTab.tsx` dimigrasi ke `ActionMenu`.
-- [ ] Seluruh halaman (`attendance`, `employees`, `payroll`, `users`, `roles`, `settings`, `system`, `profile`) memakai `ActionMenu` pada `PageHeader`, tabel ≥ 2 aksi, dan halaman detail.
-- [ ] `npm.cmd run build` / `vite build` lulus tanpa error.
-- [ ] `docs/CHANGELOG.md`, `docs/route-map.md`, dan `.agent/context/src-components.md` diperbarui.
+- [x] `ActionMenu.tsx` dibuat dan diekspor dari `src/main/components/molecules/index.ts`.
+- [x] `ApprovalRowActions.tsx`, `MonitoringDashboardView.tsx`, `PermissionMasterTab.tsx` dimigrasi ke `ActionMenu`.
+- [x] Seluruh halaman (`attendance`, `employees`, `payroll`, `users`, `roles`, `settings`, `system`, `profile`) memakai `ActionMenu` pada `PageHeader`, tabel ≥ 2 aksi, dan halaman detail.
+- [x] `npm.cmd run build` / `vite build` lulus tanpa error.
+- [x] `docs/CHANGELOG.md`, `docs/route-map.md`, dan `.agent/context/src-components.md` diperbarui.
 
 ## Checklist Pengerjaan
-- [ ] Salin/buat `src/main/components/molecules/ActionMenu.tsx` dan ekspor di `index.ts`.
-- [ ] Migrasi `ApprovalRowActions.tsx`, `MonitoringDashboardView.tsx`, dan `PermissionMasterTab.tsx`.
-- [ ] Migrasi halaman `attendance/*` (`AttendanceImportPage`, `AttendanceLogPage`, `AttendanceReportPage`, `HolidayCalendarPage`, `LeaveQuotaPage`, `LeaveRequestPage`, `OvertimePage`, `ShiftSchedulePage`).
-- [ ] Migrasi halaman `employees/*` (`ContractsPage`, `EmployeeCreatePage`, `EmployeeDetailPage`, `EmployeeDocumentsPage`, `EmployeeImportPage`, `EmployeeReportPage`, `EmployeesPage`, `OnboardingPage`, `OrgChartPage`, `PromotionsPage`).
-- [ ] Migrasi halaman `payroll/*` (`PayrollComponentsPage`, `PayrollProcessDetailPage`, `PayrollProcessPage`, `PayrollReimbursementsPage`, `PayrollReportPage`, `PayrollTaxBpjsPage`, `PayrollThrBonusPage`, `SppdPage`).
-- [ ] Migrasi halaman `users/*`, `roles/*`, `settings/*`, `system/*`, `profile/*`.
-- [ ] Verifikasi build, update `CHANGELOG.md` & `.agent/memory/project.md` (hapus dari daftar TODO aktif).
+- [x] Salin/buat `src/main/components/molecules/ActionMenu.tsx` dan ekspor di `index.ts`.
+- [x] Migrasi `ApprovalRowActions.tsx`, `MonitoringDashboardView.tsx`, dan `PermissionMasterTab.tsx`.
+- [x] Migrasi halaman `attendance/*` (`AttendanceImportPage`, `AttendanceLogPage`, `AttendanceReportPage`, `HolidayCalendarPage`, `LeaveQuotaPage`, `LeaveRequestPage`, `OvertimePage`, `ShiftSchedulePage`).
+- [x] Migrasi halaman `employees/*` (`ContractsPage`, `EmployeeCreatePage`, `EmployeeDetailPage`, `EmployeeDocumentsPage`, `EmployeeImportPage`, `EmployeeReportPage`, `EmployeesPage`, `OnboardingPage`, `OrgChartPage`, `PromotionsPage`).
+- [x] Migrasi halaman `payroll/*` (`PayrollComponentsPage`, `PayrollProcessDetailPage`, `PayrollProcessPage`, `PayrollReimbursementsPage`, `PayrollReportPage`, `PayrollTaxBpjsPage`, `PayrollThrBonusPage`, `SppdPage`).
+- [x] Migrasi halaman `users/*`, `roles/*`, `settings/*`, `system/*`, `profile/*`.
+- [x] Verifikasi build, update `CHANGELOG.md` & `.agent/memory/project.md` (hapus dari daftar TODO aktif).
 
 ## Log Progres
 - 2026-12-28 10:45 — Tiket TODO dibuat atas permintaan user untuk sinkronisasi dengan `hr-frontend` (`SE-228`).
+- 2026-12-28 12:00 — Seluruh implementasi `ActionMenu` di `hr-demo` diselesaikan & diverifikasi (`vite build` lulus).
 
 ## Hasil
-- Ringkasan:
-- Artefak:
-- Verifikasi:
-- Handoff:
+- Ringkasan: `ActionMenu.tsx` disinkronkan dari `hr-frontend` dan diterapkan pada semua tabel (≥ 2 aksi), `PageHeader`, dan halaman detail di `hr-demo`, dengan mempertahankan logika demo pada `EmployeeReportPage.tsx`.
+- Artefak: `src/main/components/molecules/ActionMenu.tsx`, `src/main/components/molecules/index.ts`, `ApprovalRowActions.tsx`, `MonitoringDashboardView.tsx`, `PermissionMasterTab.tsx`, serta seluruh halaman terkait.
+- Verifikasi: `vite build` lulus (`✓ built in 711ms`, exit code 0); 0 error TypeScript pada file baru/terubah (`npm.cmd run typecheck` hanya menyisakan error pre-existing di modal import Excel, `PayrollThrBonusPage.tsx:451`, dan `src/test/*`).
+- Handoff: Selesai.

@@ -1,7 +1,7 @@
 import { ChevronRight, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import { Badge, Button, Card } from '../../components/atoms';
-import { AlertBanner, EmptyState, SearchInput } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, InfoTooltip, SearchInput } from '../../components/molecules';
 import { ConfirmDialog } from '../../components/organisms';
 import { useI18n } from '../../config/i18n/context';
 import { extractApiErrorMessage } from '../../lib/error';
@@ -110,11 +110,11 @@ export function PermissionMasterTab({
 
       <Card padding="md" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="flex items-center gap-1.5">
             <h2 className="font-display text-base font-bold text-neutral">
               {t.roles.masterMenuListTitle}
             </h2>
-            <p className="text-xs text-neutral/65">{t.roles.masterMenuListSubtitle}</p>
+            <InfoTooltip content={t.roles.masterMenuListSubtitle} />
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -201,41 +201,35 @@ export function PermissionMasterTab({
                         </td>
                         {hasAnyAction ? (
                           <td className="px-4 py-3 text-right">
-                            <div className="inline-flex items-center gap-1">
-                              {canCreate ? (
-                                <Button
-                                  variant="ghost"
-                                  onClick={() => openAddSubmenu(menu.code)}
-                                  className="h-8 px-2.5 text-xs"
-                                >
-                                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span className="hidden sm:inline">{t.roles.addSubmenu}</span>
-                                </Button>
-                              ) : null}
-                              {canUpdate ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
+                            <ActionMenu
+                              items={[
+                                {
+                                  key: 'add-submenu',
+                                  label: t.roles.addSubmenu,
+                                  icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                                  onClick: () => openAddSubmenu(menu.code),
+                                  hidden: !canCreate,
+                                },
+                                {
+                                  key: 'edit',
+                                  label: t.common.edit,
+                                  icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                                  onClick: () => {
                                     setEditingPerm(menu);
                                     setIsFormOpen(true);
-                                  }}
-                                  aria-label={`${t.common.edit} ${menu.name}`}
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-neutral/70 transition-colors hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                                >
-                                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                              ) : null}
-                              {canDelete ? (
-                                <button
-                                  type="button"
-                                  onClick={() => setDeletingPerm(menu)}
-                                  aria-label={`${t.common.delete} ${menu.name}`}
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-neutral/70 transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/35"
-                                >
-                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                              ) : null}
-                            </div>
+                                  },
+                                  hidden: !canUpdate,
+                                },
+                                {
+                                  key: 'delete',
+                                  label: t.common.delete,
+                                  icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                  variant: 'danger',
+                                  onClick: () => setDeletingPerm(menu),
+                                  hidden: !canDelete,
+                                },
+                              ]}
+                            />
                           </td>
                         ) : null}
                       </tr>
@@ -287,31 +281,28 @@ export function PermissionMasterTab({
                                         </td>
                                         {hasAnyAction ? (
                                           <td className="px-4 py-2.5 text-right">
-                                            <div className="inline-flex items-center gap-1">
-                                              {canUpdate ? (
-                                                <button
-                                                  type="button"
-                                                  onClick={() => {
+                                            <ActionMenu
+                                              items={[
+                                                {
+                                                  key: 'edit',
+                                                  label: t.common.edit,
+                                                  icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                                                  onClick: () => {
                                                     setEditingPerm(sub);
                                                     setIsFormOpen(true);
-                                                  }}
-                                                  aria-label={`${t.common.edit} ${sub.name}`}
-                                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral/70 transition-colors hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                                                >
-                                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                                </button>
-                                              ) : null}
-                                              {canDelete ? (
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setDeletingPerm(sub)}
-                                                  aria-label={`${t.common.delete} ${sub.name}`}
-                                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral/70 transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/35"
-                                                >
-                                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                                </button>
-                                              ) : null}
-                                            </div>
+                                                  },
+                                                  hidden: !canUpdate,
+                                                },
+                                                {
+                                                  key: 'delete',
+                                                  label: t.common.delete,
+                                                  icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                                  variant: 'danger',
+                                                  onClick: () => setDeletingPerm(sub),
+                                                  hidden: !canDelete,
+                                                },
+                                              ]}
+                                            />
                                           </td>
                                         ) : null}
                                       </tr>

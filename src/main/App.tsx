@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { Suspense, lazy, type ComponentType } from 'react';
 import {
   createBrowserRouter,
@@ -218,13 +219,15 @@ const router = createBrowserRouter(
 export function App() {
   useResponsiveTableLabels();
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <BrandingProvider>
-          <RouterProvider router={router} />
-        </BrandingProvider>
-      </AuthProvider>
-    </LanguageProvider>
+    <MotionConfig reducedMotion="user">
+      <LanguageProvider>
+        <AuthProvider>
+          <BrandingProvider>
+            <RouterProvider router={router} />
+          </BrandingProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </MotionConfig>
   );
 }
 

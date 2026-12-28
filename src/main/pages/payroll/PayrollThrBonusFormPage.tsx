@@ -358,6 +358,7 @@ export function PayrollThrBonusFormPage() {
               </div>
               <Tabs
                 variant="segmented"
+                mobilePlacement="inline"
                 activeId={mode}
                 onChange={(id) => setMode(id as FormMode)}
                 items={[
@@ -438,6 +439,7 @@ export function PayrollThrBonusFormPage() {
                   </p>
                   <Tabs
                     variant="segmented"
+                    mobilePlacement="inline"
                     activeId={bonusValueMode}
                     onChange={(id) => setBonusValueMode(id as BonusValueMode)}
                     items={[
@@ -575,6 +577,7 @@ export function PayrollThrBonusFormPage() {
                   </div>
                   <Tabs
                     variant="segmented"
+                    mobilePlacement="inline"
                     activeId={thrTargetMode}
                     onChange={(id) => setThrTargetMode(id as ThrTargetMode)}
                     items={[

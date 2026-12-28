@@ -1,9 +1,11 @@
 import { Eye, KeyRound, Plus, Users } from 'lucide-react';
+import { motion } from 'motion/react';
 import { formatEpochDate } from '../../utils';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SPRING_SNAPPY } from '../../lib/motion';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Select, Skeleton, Switch } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, Pagination, QuotaMeter, SearchInput } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, Pagination, QuotaMeter, SearchInput } from '../../components/molecules';
 import { ResponsiveFilterBar } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -288,21 +290,20 @@ export function UsersPage() {
           subtitle={t.users.subtitle}
           action={
             canCreate ? (
-              <Button
-                onClick={openCreateUserForm}
-                disabled={isQuotaFull}
-                title={
-                  isQuotaFull && actorQuotaInfo
-                    ? t.users.quotaFull
-                        .replace('{used}', String(actorQuotaInfo.used))
-                        .replace('{max}', String(actorQuotaInfo.limit ?? 0))
-                    : undefined
-                }
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-                <span>{t.users.addUser}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-user',
+                    label: t.users.addUser,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    disabled: isQuotaFull,
+                    onClick: openCreateUserForm,
+                  },
+                ]}
+              />
             ) : null
           }
         />
@@ -426,13 +427,20 @@ export function UsersPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border bg-white">
-                    {items.map((item) => {
+                    {items.map((item, idx) => {
                       const roleName = getRoleName(item.idRole);
                       const targetIsSuperAdmin = roleName.trim().toLowerCase() === 'superadmin';
                       const subCount = item.subordinatesCount ?? 0;
 
   return (
-                        <tr key={item.idUser} className="transition-colors hover:bg-surface/40">
+                        <motion.tr
+                          key={item.idUser}
+                          layout
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ ...SPRING_SNAPPY, delay: Math.min(idx, 12) * 0.035 }}
+                          className="transition-colors hover:bg-surface/40"
+                        >
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-xs font-bold uppercase text-primary">
@@ -508,34 +516,33 @@ export function UsersPage() {
                             {formatDate(item.updatedAt ?? item.createdAt)}
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <div className="inline-flex items-center justify-end gap-1">
-                              {canUpdate && !targetIsSuperAdmin && item.idUser !== user?.id && !item.isSystemDefault ? (
-                                <Button
-                                  variant="ghost"
-                                  onClick={() => openUserPermissionModal(item)}
-                                  title="Atur Akses Custom"
-                                  aria-label={`Atur Akses Custom ${item.username}`}
-                                  className="h-8 w-8 p-0 text-secondary hover:bg-secondary/10"
-                                >
-                                  <KeyRound className="h-4 w-4" aria-hidden="true" />
-                                </Button>
-                              ) : null}
-                              <Button
-                                variant="ghost"
-                                onClick={() =>
-                                  navigate(`/users/${item.idUser}`, {
-                                    state: buildReturnState(location),
-                                  })
-                                }
-                                title={t.users.detailAction}
-                                aria-label={`${t.users.detailAction} ${item.username}`}
-                                className="h-8 w-8 p-0 text-primary hover:bg-primary/10"
-                              >
-                                <Eye className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            </div>
+                            <ActionMenu
+                              items={[
+                                {
+                                  key: 'detail',
+                                  label: t.users.detailAction,
+                                  icon: <Eye className="h-4 w-4 text-primary" aria-hidden="true" />,
+                                  onClick: () =>
+                                    navigate(`/users/${item.idUser}`, {
+                                      state: buildReturnState(location),
+                                    }),
+                                },
+                                {
+                                  key: 'custom-perm',
+                                  label: 'Atur Akses Custom',
+                                  icon: <KeyRound className="h-4 w-4 text-secondary" aria-hidden="true" />,
+                                  onClick: () => openUserPermissionModal(item),
+                                  hidden: !(
+                                    canUpdate &&
+                                    !targetIsSuperAdmin &&
+                                    item.idUser !== user?.id &&
+                                    !item.isSystemDefault
+                                  ),
+                                },
+                              ]}
+                            />
                           </td>
-                        </tr>
+                        </motion.tr>
                       );
                     })}
                   </tbody>
@@ -605,32 +612,31 @@ export function UsersPage() {
                             </Badge>
                           ) : null}
                         </div>
-                        <div className="inline-flex items-center gap-1">
-                          {canUpdate && !targetIsSuperAdmin && item.idUser !== user?.id && !item.isSystemDefault ? (
-                            <Button
-                              variant="ghost"
-                              onClick={() => openUserPermissionModal(item)}
-                              title="Atur Akses Custom"
-                              aria-label={`Atur Akses Custom ${item.username}`}
-                              className="h-8 w-8 p-0 text-secondary hover:bg-secondary/10"
-                            >
-                              <KeyRound className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          ) : null}
-                          <Button
-                            variant="ghost"
-                            onClick={() =>
-                              navigate(`/users/${item.idUser}`, {
-                                state: buildReturnState(location),
-                              })
-                            }
-                            title={t.users.detailAction}
-                            aria-label={`${t.users.detailAction} ${item.username}`}
-                            className="h-8 w-8 p-0 text-primary hover:bg-primary/10"
-                          >
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'detail',
+                              label: t.users.detailAction,
+                              icon: <Eye className="h-4 w-4 text-primary" aria-hidden="true" />,
+                              onClick: () =>
+                                navigate(`/users/${item.idUser}`, {
+                                  state: buildReturnState(location),
+                                }),
+                            },
+                            {
+                              key: 'custom-perm',
+                              label: 'Atur Akses Custom',
+                              icon: <KeyRound className="h-4 w-4 text-secondary" aria-hidden="true" />,
+                              onClick: () => openUserPermissionModal(item),
+                              hidden: !(
+                                canUpdate &&
+                                !targetIsSuperAdmin &&
+                                item.idUser !== user?.id &&
+                                !item.isSystemDefault
+                              ),
+                            },
+                          ]}
+                        />
                       </div>
                     </div>
                   );

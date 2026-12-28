@@ -1,4 +1,5 @@
-import { AlertTriangle, BarChart3, Database, FileText, Users } from 'lucide-react';
+import { AlertTriangle, BarChart3, Database, FileText, RotateCw, Users } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -17,8 +18,9 @@ import {
   type MonitoringSummaryData,
 } from '../../features/reports/reports.api';
 import { extractApiErrorMessage } from '../../lib/error';
-import { Badge, Button, Card, Skeleton } from '../atoms';
-import { AlertBanner, EmptyState, PageHeader } from '../molecules';
+import { SPRING_SNAPPY, STAGGER_CONTAINER_VARIANTS, STAGGER_ITEM_VARIANTS } from '../../lib/motion';
+import { Badge, Button, Card, RollingNumber, Skeleton } from '../atoms';
+import { ActionMenu, AlertBanner, EmptyState, InfoTooltip, PageHeader } from '../molecules';
 
 function QuotaCell({
   used,
@@ -113,9 +115,20 @@ export function MonitoringDashboardView() {
         title={t.monitoringDashboard.title}
         subtitle={t.monitoringDashboard.subtitle}
         action={
-          <Button variant="ghost" onClick={() => void loadMonitoring()} disabled={isLoading}>
-            {t.common.retry}
-          </Button>
+          <ActionMenu
+            alwaysMenu
+            size="md"
+            triggerVariant="ghost"
+            items={[
+              {
+                key: 'retry',
+                label: t.common.retry,
+                icon: <RotateCw className="h-4 w-4" aria-hidden="true" />,
+                disabled: isLoading,
+                onClick: () => void loadMonitoring(),
+              },
+            ]}
+          />
         }
       />
 
@@ -143,63 +156,70 @@ export function MonitoringDashboardView() {
         </div>
       ) : data ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Card className="animate-card-enter p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
-                    {t.monitoringDashboard.totalAdmins}
-                  </p>
-                  <p className="mt-2 font-display text-3xl font-bold text-neutral tabular-nums">
-                    {data.totalAdmins}
-                  </p>
-                  <p className="mt-1 text-xs text-neutral/60">
-                    {t.monitoringDashboard.activeInactiveRatio
-                      .replace('{active}', String(data.activeAdmins))
-                      .replace('{inactive}', String(data.inactiveAdmins))}
-                  </p>
+          <motion.div
+            variants={STAGGER_CONTAINER_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          >
+            <motion.div variants={STAGGER_ITEM_VARIANTS} layout>
+              <Card className="p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
+                      {t.monitoringDashboard.totalAdmins}
+                    </p>
+                    <p className="mt-2 font-display text-3xl font-bold text-neutral tabular-nums">
+                      <RollingNumber value={data.totalAdmins} />
+                    </p>
+                    <p className="mt-1 text-xs text-neutral/60">
+                      {t.monitoringDashboard.activeInactiveRatio
+                        .replace('{active}', String(data.activeAdmins))
+                        .replace('{inactive}', String(data.inactiveAdmins))}
+                    </p>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Users className="h-5 w-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Users className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </motion.div>
 
-            <Card className="animate-card-enter p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
-                    {t.monitoringDashboard.nearOrExceededLimit}
-                  </p>
-                  <p className="mt-2 font-display text-3xl font-bold text-neutral tabular-nums">
-                    {data.nearLimitAdmins + data.exceededLimitAdmins}
-                  </p>
-                  <p className="mt-1 text-xs text-neutral/60">
-                    {t.monitoringDashboard.exceededCountLabel.replace(
-                      '{count}',
-                      String(data.exceededLimitAdmins),
-                    )}
-                  </p>
+            <motion.div variants={STAGGER_ITEM_VARIANTS} layout>
+              <Card className="p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
+                      {t.monitoringDashboard.nearOrExceededLimit}
+                    </p>
+                    <p className="mt-2 font-display text-3xl font-bold text-neutral tabular-nums">
+                      <RollingNumber value={data.nearLimitAdmins + data.exceededLimitAdmins} />
+                    </p>
+                    <p className="mt-1 text-xs text-neutral/60">
+                      {t.monitoringDashboard.exceededCountLabel.replace(
+                        '{count}',
+                        String(data.exceededLimitAdmins),
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
+                    <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
-                  <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-                </div>
-              </div>
-            </Card>
-          </div>
+              </Card>
+            </motion.div>
+          </motion.div>
 
           <Card className="animate-card-enter space-y-4 p-5 sm:p-6">
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <BarChart3 className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <h2 className="font-display text-base font-bold text-neutral">
                   Grafik Limit User &amp; Pegawai per Admin Tenant
                 </h2>
-                <p className="text-xs text-neutral/60">
-                  Perbandingan pemakaian dan batas kuota user serta pegawai pada setiap admin tenant (0 pada limit berarti tanpa batas).
-                </p>
+                <InfoTooltip content="Perbandingan pemakaian dan batas kuota user serta pegawai pada setiap admin tenant (0 pada limit berarti tanpa batas)." />
               </div>
             </div>
 
@@ -278,8 +298,15 @@ export function MonitoringDashboardView() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {data.adminQuotas.map((admin) => (
-                      <tr key={admin.id} className="transition-colors hover:bg-surface/40">
+                    {data.adminQuotas.map((admin, idx) => (
+                      <motion.tr
+                        key={admin.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ ...SPRING_SNAPPY, delay: Math.min(idx, 10) * 0.035 }}
+                        className="transition-colors hover:bg-surface/40"
+                      >
                         <td className="px-5 py-3.5">
                           <div className="font-semibold text-neutral">{admin.username}</div>
                           <div className="text-xs text-neutral/60">{admin.email ?? '—'}</div>
@@ -309,27 +336,25 @@ export function MonitoringDashboardView() {
                             exceededLabel={t.monitoringDashboard.exceeded}
                           />
                         </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              className="h-8 px-2.5 text-xs"
-                              onClick={() => navigate(`/audit-logs?actorId=${encodeURIComponent(admin.id)}`)}
-                            >
-                              <FileText className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                              {t.monitoringDashboard.actionLogs}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              className="h-8 px-2.5 text-xs"
-                              onClick={() => navigate(`/data-dump?userId=${encodeURIComponent(admin.id)}`)}
-                            >
-                              <Database className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                              {t.monitoringDashboard.actionDump}
-                            </Button>
-                          </div>
+                        <td className="px-5 py-3.5 text-right">
+                          <ActionMenu
+                            items={[
+                              {
+                                key: 'logs',
+                                label: t.monitoringDashboard.actionLogs,
+                                icon: <FileText className="h-4 w-4" aria-hidden="true" />,
+                                onClick: () => navigate(`/audit-logs?actorId=${encodeURIComponent(admin.id)}`),
+                              },
+                              {
+                                key: 'dump',
+                                label: t.monitoringDashboard.actionDump,
+                                icon: <Database className="h-4 w-4" aria-hidden="true" />,
+                                onClick: () => navigate(`/data-dump?userId=${encodeURIComponent(admin.id)}`),
+                              },
+                            ]}
+                          />
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>

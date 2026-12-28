@@ -1,7 +1,7 @@
 import { CheckCircle2, Clock, Eye, FileSignature, Lock, PenTool, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AsyncSelect, Badge, Button, Card, Checkbox, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, FileUploadField, FormField, PageHeader } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FileUploadField, FormField, PageHeader } from '../../components/molecules';
 import { ConfirmDialog, FilePreviewModal, Modal, OrgDateFilterBar, SignaturePadModal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -305,10 +305,19 @@ export function ContractsPage() {
           subtitle={t.hrMod.contractsSubtitle}
           action={
             canCreate ? (
-              <Button onClick={() => void openModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.hrMod.addContract}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-contract',
+                    label: t.hrMod.addContract,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => void openModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />
@@ -419,39 +428,43 @@ export function ContractsPage() {
                           )}
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            {!isSigned ? (
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                onClick={() => setSigningContract(item)}
-                                className="h-8 px-2.5 text-xs"
-                              >
-                                <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Tandatangani</span>
-                              </Button>
-                            ) : null}
-                            {(() => {
-                              const canModifyContract =
-                                isAdmin ||
-                                (Boolean(myEmployee?.id) &&
-                                  item.employeeId === myEmployee?.id &&
-                                  ((item.source ?? 'admin') === 'employee' || Boolean(item.allowEmployeeModify)));
-                              if (!canModifyContract && !isAdmin) {
-                                return (
+                          {(() => {
+                            const canModifyContract =
+                              isAdmin ||
+                              (Boolean(myEmployee?.id) &&
+                                item.employeeId === myEmployee?.id &&
+                                ((item.source ?? 'admin') === 'employee' || Boolean(item.allowEmployeeModify)));
+
+                            return (
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                {!canModifyContract && !isAdmin ? (
                                   <Badge variant="secondary">
                                     <Lock className="mr-1 inline h-3 w-3" aria-hidden="true" />
                                     Admin
                                   </Badge>
-                                );
-                              }
-                              return canDelete && canModifyContract ? (
-                                <Button variant="ghost" onClick={() => setDeletingId(item.id)} className="h-8 w-8 p-0 text-danger hover:bg-danger/10">
-                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                </Button>
-                              ) : null;
-                            })()}
-                          </div>
+                                ) : null}
+                                <ActionMenu
+                                  items={[
+                                    {
+                                      key: 'sign',
+                                      label: 'Tandatangani',
+                                      icon: <PenTool className="h-4 w-4" aria-hidden="true" />,
+                                      onClick: () => setSigningContract(item),
+                                      hidden: isSigned,
+                                    },
+                                    {
+                                      key: 'delete',
+                                      label: t.common.delete,
+                                      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                      variant: 'danger',
+                                      onClick: () => setDeletingId(item.id),
+                                      hidden: !(canDelete && canModifyContract),
+                                    },
+                                  ]}
+                                />
+                              </div>
+                            );
+                          })()}
                         </td>
                       </tr>
                     );

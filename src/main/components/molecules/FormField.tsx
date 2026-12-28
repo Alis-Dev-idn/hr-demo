@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { InfoTooltip } from './InfoTooltip';
 
 interface FormFieldProps {
   id: string;
@@ -22,14 +23,16 @@ export function FormField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-medium text-neutral">
-          {label}
-          {required ? <span className="ml-0.5 text-danger">*</span> : null}
-        </label>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <label htmlFor={id} className="block text-sm font-medium text-neutral">
+            {label}
+            {required ? <span className="ml-0.5 text-danger">*</span> : null}
+          </label>
+          {hint ? <InfoTooltip content={hint} /> : null}
+        </div>
         {rightLabelSlot}
       </div>
       {children}
-      {hint && !error ? <p className="text-xs text-neutral/60">{hint}</p> : null}
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-xs font-medium text-danger">
           {error}
