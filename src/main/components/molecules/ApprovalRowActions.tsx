@@ -1,5 +1,6 @@
 import { Check, Eye, Trash2, X } from 'lucide-react';
-import { Badge, Button } from '../atoms';
+import { Badge } from '../atoms';
+import { ActionMenu, type ActionMenuItem } from './ActionMenu';
 
 export function ApprovalStatusBadge({
   status,
@@ -44,61 +45,43 @@ export function ApprovalRowActions({
   rejectLabel,
   deleteLabel,
   detailLabel = 'Detail & Riwayat Approval',
-  iconOnly = false,
   onDetail,
   onApprove,
   onReject,
   onDelete,
 }: Readonly<ApprovalRowActionsProps>) {
-  return (
-    <div className="inline-flex items-center gap-1">
-      {onDetail ? (
-        <Button
-          variant="ghost"
-          size={iconOnly ? 'sm' : undefined}
-          onClick={onDetail}
-          aria-label={detailLabel}
-          title={detailLabel}
-          className={iconOnly ? undefined : 'h-9 w-9 p-0 text-neutral/70 hover:bg-surface'}
-        >
-          <Eye className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      ) : null}
-      {canReview ? (
-        <>
-          <Button
-            variant="ghost"
-            size={iconOnly ? 'sm' : undefined}
-            onClick={onApprove}
-            aria-label={approveLabel}
-            className={iconOnly ? undefined : 'h-9 px-2.5 text-xs text-primary hover:bg-primary/10'}
-          >
-            <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-            {iconOnly ? null : <span>{approveLabel}</span>}
-          </Button>
-          <Button
-            variant="ghost"
-            size={iconOnly ? 'sm' : undefined}
-            onClick={onReject}
-            aria-label={rejectLabel}
-            className={iconOnly ? undefined : 'h-9 px-2.5 text-xs text-danger hover:bg-danger/10'}
-          >
-            <X className="h-4 w-4 text-danger" aria-hidden="true" />
-            {iconOnly ? null : <span>{rejectLabel}</span>}
-          </Button>
-        </>
-      ) : null}
-      {canDelete ? (
-        <Button
-          variant="ghost"
-          size={iconOnly ? 'sm' : undefined}
-          onClick={onDelete}
-          aria-label={deleteLabel}
-          className={iconOnly ? undefined : 'h-9 w-9 p-0 text-danger hover:bg-danger/10'}
-        >
-          <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
-        </Button>
-      ) : null}
-    </div>
-  );
+  const items: ActionMenuItem[] = [
+    {
+      key: 'detail',
+      label: detailLabel,
+      icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+      onClick: () => onDetail?.(),
+      hidden: !onDetail,
+    },
+    {
+      key: 'approve',
+      label: approveLabel,
+      icon: <Check className="h-4 w-4 text-primary" aria-hidden="true" />,
+      onClick: onApprove,
+      hidden: !canReview,
+    },
+    {
+      key: 'reject',
+      label: rejectLabel,
+      icon: <X className="h-4 w-4" aria-hidden="true" />,
+      variant: 'danger',
+      onClick: onReject,
+      hidden: !canReview,
+    },
+    {
+      key: 'delete',
+      label: deleteLabel,
+      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+      variant: 'danger',
+      onClick: onDelete,
+      hidden: !canDelete,
+    },
+  ];
+
+  return <ActionMenu items={items} />;
 }

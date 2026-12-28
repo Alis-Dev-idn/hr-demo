@@ -1,10 +1,12 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
+import type { ReactNode } from 'react';
+import { SPRING_SNAPPY } from '../../lib/motion';
 import { Spinner } from './Spinner';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'danger-ghost';
 type ButtonSize = 'md' | 'sm' | 'icon';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -55,21 +57,42 @@ export function Button({
     : `${hasCustomHeight ? '' : 'h-11'} ${hasCustomPaddingX ? '' : 'px-4'} text-sm`.trim();
 
   return (
-    <button
+    <motion.button
+      layout="size"
+      transition={SPRING_SNAPPY}
+      whileTap={isDisabled ? undefined : { scale: 0.96 }}
       type={type}
       disabled={isDisabled}
       title={resolvedTitle}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 active:scale-[0.98] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:shrink-0 ${sizeClass} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:shrink-0 ${sizeClass} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
-      {isLoading ? (
-        <>
-          <Spinner size="sm" />
-          <span>{loadingText ?? children}</span>
-        </>
-      ) : (
-        children
-      )}
-    </button>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {isLoading ? (
+          <motion.span
+            key="loading"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.14 }}
+            className="inline-flex items-center gap-2"
+          >
+            <Spinner size="sm" />
+            <span>{loadingText ?? children}</span>
+          </motion.span>
+        ) : (
+          <motion.span
+            key="idle"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.14 }}
+            className="inline-flex items-center gap-2"
+          >
+            {children}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
   );
 }

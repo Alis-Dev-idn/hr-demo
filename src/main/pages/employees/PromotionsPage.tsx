@@ -22,6 +22,7 @@ import {
   Skeleton,
 } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   EmptyState,
   FormField,
@@ -392,20 +393,29 @@ export function PromotionsPage() {
           title={t.promotions.title}
           subtitle={t.promotions.subtitle}
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              {canUpdate ? (
-                <Button variant="secondary" onClick={() => void openSettingsModal()}>
-                  <Settings2 className="h-4 w-4" />
-                  <span>{t.promotions.settingsBtn}</span>
-                </Button>
-              ) : null}
-              {canCreate ? (
-                <Button onClick={openCreateModal}>
-                  <Plus className="h-4 w-4" />
-                  <span>{t.promotions.addBtn}</span>
-                </Button>
-              ) : null}
-            </div>
+            canUpdate || canCreate ? (
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add',
+                    label: t.promotions.addBtn,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: openCreateModal,
+                    hidden: !canCreate,
+                  },
+                  {
+                    key: 'settings',
+                    label: t.promotions.settingsBtn,
+                    icon: <Settings2 className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => void openSettingsModal(),
+                    hidden: !canUpdate,
+                  },
+                ]}
+              />
+            ) : null
           }
         />
 
@@ -716,46 +726,39 @@ export function PromotionsPage() {
                       )}
                     </td>
                     <td className="px-3 py-3 text-right">
-                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                        {canUpdate && item.status === 'active' ? (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => setApplyTarget(item)}
-                              title={t.promotions.applyBtn}
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              <span>Terapkan</span>
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => openEditModal(item)}
-                              title="Edit"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => setDismissTarget(item)}
-                              title={t.promotions.dismissBtn}
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                            </Button>
-                          </>
-                        ) : null}
-                        {canDelete ? (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => setDeleteTarget(item)}
-                            title="Hapus"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        ) : null}
-                      </div>
+                      <ActionMenu
+                        items={[
+                          {
+                            key: 'apply',
+                            label: 'Terapkan',
+                            icon: <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />,
+                            onClick: () => setApplyTarget(item),
+                            hidden: !(canUpdate && item.status === 'active'),
+                          },
+                          {
+                            key: 'edit',
+                            label: 'Edit',
+                            icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                            onClick: () => openEditModal(item),
+                            hidden: !(canUpdate && item.status === 'active'),
+                          },
+                          {
+                            key: 'dismiss',
+                            label: t.promotions.dismissBtn,
+                            icon: <XCircle className="h-4 w-4" aria-hidden="true" />,
+                            onClick: () => setDismissTarget(item),
+                            hidden: !(canUpdate && item.status === 'active'),
+                          },
+                          {
+                            key: 'delete',
+                            label: 'Hapus',
+                            icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                            variant: 'danger',
+                            onClick: () => setDeleteTarget(item),
+                            hidden: !canDelete,
+                          },
+                        ]}
+                      />
                     </td>
                   </tr>
                 ))}

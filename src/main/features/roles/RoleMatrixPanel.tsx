@@ -1,7 +1,7 @@
 import { ChevronDown, Lock, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, Checkbox, Input, Select, Switch } from '../../components/atoms';
-import { AlertBanner, EmptyState, PermissionPicker, SubmenuCapabilityTree } from '../../components/molecules';
+import { AlertBanner, EmptyState, InfoTooltip, PermissionPicker, SubmenuCapabilityTree } from '../../components/molecules';
 import { useI18n } from '../../config/i18n/context';
 import { ALL_CRUD_ACTIONS, PermissionActionCode } from '../../data';
 import { extractApiErrorMessage } from '../../lib/error';
@@ -352,17 +352,19 @@ export function RoleMatrixPanel({
       {errorMsg ? <AlertBanner variant="error" message={errorMsg} /> : null}
 
       {!isReadOnlyMatrix ? (
-        <div className="space-y-2 rounded-2xl border border-border bg-surface/50 p-4">
-          <PermissionPicker
-            permissions={permissions}
-            existingCodes={existingCodes}
-            actorIsSuperAdmin={actorIsSuperAdmin}
-            actorPermMap={actorPermMap}
-            disabled={isSaving}
-            hideExistingParents
-            onAddCodes={handleAddPermissions}
-          />
-          <p className="text-xs text-neutral/65">{t.roles.roleFreeActionsHint}</p>
+        <div className="flex items-start gap-2 rounded-2xl border border-border bg-surface/50 p-4">
+          <div className="min-w-0 flex-1">
+            <PermissionPicker
+              permissions={permissions}
+              existingCodes={existingCodes}
+              actorIsSuperAdmin={actorIsSuperAdmin}
+              actorPermMap={actorPermMap}
+              disabled={isSaving}
+              hideExistingParents
+              onAddCodes={handleAddPermissions}
+            />
+          </div>
+          <InfoTooltip content={t.roles.roleFreeActionsHint} className="mt-2.5" />
         </div>
       ) : null}
 

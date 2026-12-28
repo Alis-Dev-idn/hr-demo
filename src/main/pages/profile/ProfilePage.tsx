@@ -2,7 +2,7 @@ import { AlertTriangle, Briefcase, Camera, KeyRound, UserCircle } from 'lucide-r
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, Input } from '../../components/atoms';
-import { AlertBanner, FormField, PageHeader, QuotaMeter } from '../../components/molecules';
+import { ActionMenu, AlertBanner, FormField, InfoTooltip, PageHeader, QuotaMeter } from '../../components/molecules';
 import { AvatarCropModal, ConfirmDialog, PromotionReminderCard } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -149,10 +149,19 @@ export function ProfilePage() {
           subtitle={t.profile.subtitle}
           action={
             canSeeMyEmpProfile ? (
-              <Button variant="secondary" onClick={() => navigate('/profile/employee')}>
-                <Briefcase className="mr-1.5 h-4 w-4" />
-                Informasi Detail
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'my-employee-profile',
+                    label: 'Informasi Detail',
+                    icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => navigate('/profile/employee'),
+                  },
+                ]}
+              />
             ) : undefined
           }
         />
@@ -231,11 +240,11 @@ export function ProfilePage() {
 
           {/* Password Security Form */}
           <Card padding="lg" className="animate-card-enter space-y-4">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h3 className="font-display text-base font-bold text-neutral">
                 {t.profile.passwordTitle}
               </h3>
-              <p className="mt-0.5 text-xs text-neutral/65">{t.profile.passwordDesc}</p>
+              <InfoTooltip content={t.profile.passwordDesc} />
             </div>
 
             {pwdFeedback ? (
@@ -311,11 +320,11 @@ export function ProfilePage() {
         {/* Danger Zone */}
         <Card padding="lg" className="border-danger/30 bg-danger/5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h3 className="font-display text-base font-bold text-danger">
                 {t.profile.dangerTitle}
               </h3>
-              <p className="mt-0.5 text-xs text-neutral/75">{t.profile.dangerDesc}</p>
+              <InfoTooltip content={t.profile.dangerDesc} />
             </div>
             <Button variant="danger" onClick={() => setIsDeactivateOpen(true)}>
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />

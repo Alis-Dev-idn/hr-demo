@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   CardToolbar,
   EmptyState,
@@ -222,15 +223,33 @@ export function SppdPage({ defaultTab = 'sppd' }: SppdPageProps) {
           }
           action={
             topTab === 'sppd' && canCreate ? (
-              <Button onClick={() => setIsModalOpen(true)}>
-                <Plus className="h-4 w-4" />
-                <span>Ajukan SPPD</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-sppd',
+                    label: 'Ajukan SPPD',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => setIsModalOpen(true),
+                  },
+                ]}
+              />
             ) : topTab === 'reimbursements' && canCreateReimb ? (
-              <Button variant="primary" onClick={() => setReimbCreateTrigger((c) => c + 1)}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Ajukan Klaim
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-reimb',
+                    label: 'Ajukan Klaim',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => setReimbCreateTrigger((c) => c + 1),
+                  },
+                ]}
+              />
             ) : undefined
           }
         />
@@ -283,6 +302,7 @@ export function SppdPage({ defaultTab = 'sppd' }: SppdPageProps) {
                 right={
                   <Tabs
                     variant="segmented"
+                    mobilePlacement="inline"
                     activeId={tab}
                     onChange={(id) => {
                       setTab(id as 'pending' | 'history');
@@ -386,49 +406,42 @@ export function SppdPage({ defaultTab = 'sppd' }: SppdPageProps) {
                         ) : null}
                       </td>
                       <td className="px-3 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setDetailTarget(item)}
-                            title="Detail & Riwayat Persetujuan"
-                            aria-label="Detail & Riwayat Persetujuan"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </Button>
-                          {canActOnStep(item) ? (
-                            <>
-                              <Button
-                                size="sm"
-                                disabled={isActing}
-                                onClick={() => void handleApprove(item)}
-                                title="Setujui"
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="danger"
-                                disabled={isActing}
-                                onClick={() => setRejectTarget(item)}
-                                title="Tolak"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </Button>
-                            </>
-                          ) : null}
-                          {item.status === 'pending' && (canDelete || item.idUser === user?.id) ? (
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              disabled={isActing}
-                              onClick={() => setDeleteTarget(item)}
-                              title="Batalkan"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          ) : null}
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'detail',
+                              label: 'Detail & Riwayat Persetujuan',
+                              icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+                              onClick: () => setDetailTarget(item),
+                            },
+                            {
+                              key: 'approve',
+                              label: 'Setujui',
+                              icon: <Check className="h-4 w-4 text-primary" aria-hidden="true" />,
+                              disabled: isActing,
+                              onClick: () => void handleApprove(item),
+                              hidden: !canActOnStep(item),
+                            },
+                            {
+                              key: 'reject',
+                              label: 'Tolak',
+                              icon: <X className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              disabled: isActing,
+                              onClick: () => setRejectTarget(item),
+                              hidden: !canActOnStep(item),
+                            },
+                            {
+                              key: 'cancel',
+                              label: 'Batalkan',
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              disabled: isActing,
+                              onClick: () => setDeleteTarget(item),
+                              hidden: !(item.status === 'pending' && (canDelete || item.idUser === user?.id)),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}

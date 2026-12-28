@@ -30,8 +30,10 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { SPRING_SHEET } from '../../lib/motion';
 import { useI18n } from '../../config/i18n/context';
 import { PermissionActionCode, PermissionSubMenuCode } from '../../data';
 import type { UserProfile } from '../../features/auth/auth.schema';
@@ -674,27 +676,32 @@ export function Sidebar({ user, isOpen, onClose, onRequestLogout }: SidebarProps
         {renderContent(false)}
       </aside>
 
-      <div
-        className={`fixed inset-0 z-40 flex lg:hidden ${
-          isOpen ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-        aria-hidden={!isOpen}
-      >
-        <div
-          className={`fixed inset-0 bg-neutral/40 backdrop-blur-[1px] transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-            isOpen ? 'opacity-100' : 'opacity-0'
-          }`}
-          onClick={onClose}
-          aria-hidden="true"
-        />
-        <aside
-          className={`relative z-50 my-2.5 ml-2.5 h-[calc(100dvh-1.25rem)] max-h-[calc(100%-1.25rem)] w-80 max-w-[85vw] overflow-hidden rounded-3xl border border-primary-hover/80 bg-primary shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none ${
-            isOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)]'
-          }`}
-        >
-          {renderContent(true)}
-        </aside>
-      </div>
+      <AnimatePresence>
+        {isOpen ? (
+          <motion.div
+            key="mobile-sidebar-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-40 bg-neutral/40 backdrop-blur-[1px] lg:hidden"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+        ) : null}
+        {isOpen ? (
+          <motion.aside
+            key="mobile-sidebar-drawer"
+            initial={{ x: 'calc(-100% - 1.5rem)' }}
+            animate={{ x: 0 }}
+            exit={{ x: 'calc(-100% - 1.5rem)' }}
+            transition={SPRING_SHEET}
+            className="fixed inset-y-2.5 left-2.5 z-50 h-[calc(100dvh-1.25rem)] max-h-[calc(100%-1.25rem)] w-80 max-w-[85vw] overflow-hidden rounded-3xl border border-primary-hover/80 bg-primary shadow-2xl will-change-transform lg:hidden"
+          >
+            {renderContent(true)}
+          </motion.aside>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

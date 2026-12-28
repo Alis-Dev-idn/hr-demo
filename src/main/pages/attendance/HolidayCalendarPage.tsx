@@ -1,7 +1,7 @@
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge, Button, Card, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, FormField, PageHeader } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, PageHeader } from '../../components/molecules';
 import { ConfirmDialog, Modal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -141,10 +141,19 @@ export function HolidayCalendarPage() {
           subtitle={t.attendance.holidaysSubtitle}
           action={
             canCreate ? (
-              <Button onClick={() => openModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.attendance.addHoliday}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-holiday',
+                    label: t.attendance.addHoliday,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />

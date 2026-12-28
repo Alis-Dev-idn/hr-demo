@@ -1,11 +1,11 @@
-import { ArrowLeft, BarChart3, Briefcase, Clock, Pencil, Save, Trash2, UserCheck, UserCog, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Briefcase, Landmark, MapPin, Pencil, Save, Trash2, UserCheck, UserCog, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { AsyncSelect, Badge, Button, Card, DatePicker, Input, MultiSelect, Select, Skeleton, Switch } from '../../components/atoms';
 import { loadEmployeeSelectOptions, loadUserSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FormField, RegionAddressFields, Tabs } from '../../components/molecules';
-import { ConfirmDialog, PromotionReminderCard } from '../../components/organisms';
+import { ActionMenu, AlertBanner, FormField, FormSection, InfoTooltip, RegionAddressFields, Tabs } from '../../components/molecules';
+import { ConfirmDialog } from '../../components/organisms';
+import { EmployeePerformanceTab } from '../../features/employees/EmployeePerformanceTab';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { PermissionActionCode, PermissionSubMenuCode } from '../../data';
@@ -276,15 +276,42 @@ export function EmployeeDetailPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Kembali ke Daftar Pegawai</span>
           </Button>
-          {canDelete && emp ? (
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Hapus Pegawai</span>
-            </Button>
+          {emp && !isEditing && (canUpdate || canDelete || (emp.idUser && canReadUsers)) ? (
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'edit',
+                  label: 'Ubah Data',
+                  icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                  onClick: () => {
+                    setActiveTab('profile');
+                    setIsEditing(true);
+                  },
+                  hidden: !canUpdate,
+                },
+                {
+                  key: 'user-account',
+                  label: 'Atur Akun',
+                  icon: <UserCog className="h-4 w-4" aria-hidden="true" />,
+                  onClick: () =>
+                    navigate(`/users/${emp.idUser}`, {
+                      state: buildReturnState(location, 'Kembali ke Detail Pegawai', returnTo),
+                    }),
+                  hidden: !(emp.idUser && canReadUsers),
+                },
+                {
+                  key: 'delete',
+                  label: 'Hapus Pegawai',
+                  icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                  variant: 'danger',
+                  onClick: () => setIsDeleteOpen(true),
+                  hidden: !canDelete,
+                },
+              ]}
+            />
           ) : null}
         </div>
 
@@ -333,33 +360,15 @@ export function EmployeeDetailPage() {
             {activeTab === 'profile' ? (
               <Card className="animate-card-enter space-y-5 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                  <div>
+                  <div className="flex items-center gap-1.5">
                     <h2 className="font-display text-base font-bold text-neutral">Informasi Detail Pegawai</h2>
-                    <p className="text-xs text-neutral/60">
-                      {isEditing ? 'Mode edit aktif — silakan ubah data lalu simpan.' : 'Tekan Ubah Data untuk mengedit informasi pegawai.'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {emp.idUser && canReadUsers && !isEditing ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          navigate(`/users/${emp.idUser}`, {
-                            state: buildReturnState(location, 'Kembali ke Detail Pegawai', returnTo),
-                          })
-                        }
-                      >
-                        <UserCog className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Atur Akun</span>
-                      </Button>
-                    ) : null}
-                    {canUpdate && !isEditing ? (
-                      <Button size="sm" onClick={() => setIsEditing(true)}>
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Ubah Data</span>
-                      </Button>
-                    ) : null}
+                    <InfoTooltip
+                      content={
+                        isEditing
+                          ? 'Mode edit aktif — silakan ubah data lalu simpan.'
+                          : 'Buka menu aksi di kanan atas untuk mengubah data pegawai.'
+                      }
+                    />
                   </div>
                   {canUpdate && isEditing ? (
                     <div className="flex items-center gap-2">
@@ -388,8 +397,9 @@ export function EmployeeDetailPage() {
                     </div>
                   ) : null}
                 </div>
-                <form id="employee-detail-form" onSubmit={handleSave} className="space-y-5">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <form id="employee-detail-form" onSubmit={handleSave} className="space-y-4">
+                  <FormSection title="Informasi Kepegawaian" icon={<Briefcase className="h-4 w-4" />} defaultOpen>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <FormField id="det-nip" label={t.hrMod.nipLabel} required>
                       <Input id="det-nip" value={nip} onChange={(e) => setNip(e.target.value)} disabled={!canUpdate || !isEditing} required />
                     </FormField>
@@ -585,7 +595,8 @@ export function EmployeeDetailPage() {
                         placeholder="Cari user..."
                       />
                     </FormField>
-                  </div>
+                    </div>
+                  </FormSection>
 
                   {(() => {
                     const extDisabled = !canUpdate || !isEditing;
@@ -612,8 +623,7 @@ export function EmployeeDetailPage() {
                     );
                     return (
                       <>
-                        <div className="border-t border-border pt-4">
-                          <h3 className="mb-3 font-display text-sm font-bold text-neutral">Data Pribadi, Pendidikan & Alamat</h3>
+                        <FormSection title="Data Pribadi, Pendidikan & Alamat" icon={<UserCheck className="h-4 w-4" />} defaultOpen={false}>
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {renderExtInput('det-nik-ktp', 'NIK KTP', 'nikKtp')}
                             <FormField id="det-gender" label="Jenis Kelamin">
@@ -671,10 +681,9 @@ export function EmployeeDetailPage() {
                               {renderExtInput('det-rw', 'RW', 'rw')}
                             </div>
                           </div>
-                        </div>
+                        </FormSection>
 
-                        <div className="border-t border-border pt-4">
-                          <h3 className="mb-3 font-display text-sm font-bold text-neutral">Riwayat Kepegawaian, Golongan & Rekening</h3>
+                        <FormSection title="Riwayat Kepegawaian, Golongan & Rekening" icon={<Landmark className="h-4 w-4" />} defaultOpen={false}>
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField id="det-grade" label="Golongan">
                               <Select
@@ -712,198 +721,61 @@ export function EmployeeDetailPage() {
                             {renderExtDate('det-tgl-capeg', 'Tanggal Capeg', 'capegDate')}
                             {renderExtDate('det-tgl-pegawai', 'Tanggal Pegawai Tetap', 'permanentDate')}
                           </div>
-                        </div>
+                        </FormSection>
                       </>
                     );
                   })()}
 
-                  {idUser && isEditing ? (
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-neutral/80">
-                      <input
-                        type="checkbox"
-                        checked={syncRoleFromPosition}
-                        onChange={(e) => setSyncRoleFromPosition(e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary/40"
-                      />
-                      <span>Sinkronkan Role akun user sesuai Role Default Jabatan saat menyimpan</span>
-                    </label>
-                  ) : null}
+                  <FormSection title="Aturan Jam Kerja & Lokasi Kerja" icon={<MapPin className="h-4 w-4" />} defaultOpen={false}>
+                    {idUser && isEditing ? (
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-neutral/80">
+                        <input
+                          type="checkbox"
+                          checked={syncRoleFromPosition}
+                          onChange={(e) => setSyncRoleFromPosition(e.target.checked)}
+                          className="h-4 w-4 rounded border-border text-primary focus:ring-primary/40"
+                        />
+                        <span>Sinkronkan Role akun user sesuai Role Default Jabatan saat menyimpan</span>
+                      </label>
+                    ) : null}
 
-                  <Switch
-                    id="det-flexible"
-                    checked={isFlexibleHours}
-                    onChange={setIsFlexibleHours}
-                    disabled={!canUpdate || !isEditing}
-                    label="Jam Kerja Fleksibel (bebas dari aturan keterlambatan jam masuk)"
-                  />
-
-                  <FormField id="det-loc" label={t.hrMod.locationLabel}>
-                    <MultiSelect
-                      id="det-loc"
-                      values={locationIds}
-                      onChange={setLocationIds}
+                    <Switch
+                      id="det-flexible"
+                      checked={isFlexibleHours}
+                      onChange={setIsFlexibleHours}
                       disabled={!canUpdate || !isEditing}
-                      onMenuOpen={() => void ensureLocations()}
-                      options={filterMasterByOrgLinks(locations, {
-                        departmentId: deptId,
-                        positionId: posId,
-                        positions,
-                      }).map((loc) => ({ value: loc._id, label: loc.name }))}
-                      placeholder="Pilih lokasi kerja..."
+                      label="Jam Kerja Fleksibel (bebas dari aturan keterlambatan jam masuk)"
                     />
-                  </FormField>
+
+                    <FormField id="det-loc" label={t.hrMod.locationLabel}>
+                      <MultiSelect
+                        id="det-loc"
+                        values={locationIds}
+                        onChange={setLocationIds}
+                        disabled={!canUpdate || !isEditing}
+                        onMenuOpen={() => void ensureLocations()}
+                        options={filterMasterByOrgLinks(locations, {
+                          departmentId: deptId,
+                          positionId: posId,
+                          positions,
+                        }).map((loc) => ({ value: loc._id, label: loc.name }))}
+                        placeholder="Pilih lokasi kerja..."
+                      />
+                    </FormField>
+                  </FormSection>
 
                 </form>
               </Card>
             ) : (
-              <div className="animate-card-enter space-y-4 sm:space-y-6">
-                {!perfData.hasUserAccount ? (
-                  <AlertBanner
-                    variant="info"
-                    message="Pegawai ini belum ditautkan ke akun user login sehingga belum memiliki catatan absensi."
-                  />
-                ) : null}
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">Present Rate</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{perfData.summary.presentRate}%</p>
-                  </Card>
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">{t.attendance.statusPresent}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{perfData.summary.present}</p>
-                  </Card>
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">{t.attendance.statusLate}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-secondary tabular-nums">{perfData.summary.late}</p>
-                  </Card>
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">{t.attendance.statusLeave}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-neutral tabular-nums">
-                      {perfData.summary.excused + perfData.summary.sick + perfData.summary.leave}
-                    </p>
-                  </Card>
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">{t.attendance.statusAbsent}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-danger tabular-nums">{perfData.summary.absent}</p>
-                  </Card>
-                  <Card className="p-4">
-                    <p className="text-xs font-medium uppercase text-neutral/55">{t.hrMod.totalWorkHours}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">
-                      {(perfData.summary.totalWorkMinutes / 60).toFixed(1)}j
-                    </p>
-                  </Card>
-
-                  {empPromotions.length > 0 ? (
-                    <PromotionReminderCard
-                      title="Jadwal Kenaikan Jabatan"
-                      items={empPromotions}
-                      actionLink="/employees/promotions"
-                      actionLabel="Kelola Kenaikan Jabatan"
-                      showEmployeeName={false}
-                    />
-                  ) : null}
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  <Card className="p-5">
-                    <div className="mb-3 flex items-center gap-2">
-                      <UserCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                      <h3 className="font-display text-sm font-bold text-neutral">Distribusi Kehadiran</h3>
-                    </div>
-                    {pieData.length === 0 ? (
-                      <div className="flex h-52 items-center justify-center text-xs text-neutral/55">
-                        Belum ada data absensi pada periode ini.
-                      </div>
-                    ) : (
-                      <div className="h-56 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={pieData}
-                              dataKey="value"
-                              nameKey="name"
-                              cx="50%"
-                              cy="50%"
-                              innerRadius={48}
-                              outerRadius={78}
-                              paddingAngle={3}
-                            >
-                              {pieData.map((entry) => (
-                                <Cell key={entry.name} fill={entry.color} />
-                              ))}
-                            </Pie>
-                            <Tooltip />
-                          </PieChart>
-                        </ResponsiveContainer>
-                      </div>
-                    )}
-                  </Card>
-
-                  <Card padding="none" className="overflow-hidden lg:col-span-2">
-                    <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
-                        <h3 className="font-display text-sm font-bold text-neutral">Riwayat Absensi Pegawai</h3>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <DatePicker value={startDate} onChange={setStartDate} isClearable placeholder="Dari" className="w-40" ariaLabel="Start date" />
-                        <DatePicker value={endDate} onChange={setEndDate} isClearable placeholder="Sampai" className="w-40" ariaLabel="End date" />
-                      </div>
-                    </div>
-
-                    {perfData.logs.length === 0 ? (
-                      <div className="p-6">
-                        <EmptyState icon={<Clock className="h-5 w-5" />} title="Belum ada log absensi" description="Riwayat absensi pegawai akan tampil di sini." />
-                      </div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-left text-sm">
-                          <thead className="bg-surface/75 text-xs font-semibold uppercase tracking-wide text-neutral/70">
-                            <tr>
-                              <th className="px-4 py-3">Tanggal</th>
-                              <th className="px-4 py-3">Mode</th>
-                              <th className="px-4 py-3">Status</th>
-                              <th className="px-4 py-3 text-right">Telat</th>
-                              <th className="px-4 py-3 text-right">Durasi</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-border bg-white">
-                            {perfData.logs.map((log) => (
-                              <tr key={log.id} className="hover:bg-surface/40">
-                                <td className="px-4 py-3 font-medium tabular-nums">{log.date}</td>
-                                <td className="px-4 py-3 uppercase text-xs text-neutral/70">{log.workMode ?? 'wfo'}</td>
-                                <td className="px-4 py-3">
-                                  <Badge
-                                    variant={log.status === 'present' ? 'tertiary' : log.status === 'late' || log.status === 'absent' ? 'secondary' : 'neutral'}
-                                    className={log.status === 'absent' ? '!bg-danger/10 !text-danger !border-danger/25' : undefined}
-                                  >
-                                    {log.status}
-                                  </Badge>
-                                </td>
-                                <td className="px-4 py-3 text-right tabular-nums text-xs">{log.lateMinutes}m</td>
-                                <td className="px-4 py-3 text-right tabular-nums text-xs font-semibold text-primary">
-                                  {(log.workDurationMinutes / 60).toFixed(1)}j
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </Card>
-
-                  {empPromotions.length > 0 ? (
-                    <PromotionReminderCard
-                      title="Jadwal Kenaikan Jabatan"
-                      items={empPromotions}
-                      actionLink="/employees/promotions"
-                      actionLabel="Kelola Kenaikan Jabatan"
-                      showEmployeeName={false}
-                    />
-                  ) : null}
-                </div>
-              </div>
+              <EmployeePerformanceTab
+                perfData={perfData}
+                pieData={pieData}
+                empPromotions={empPromotions}
+                startDate={startDate}
+                endDate={endDate}
+                onStartDateChange={setStartDate}
+                onEndDateChange={setEndDate}
+              />
             )}
           </>
         ) : null}

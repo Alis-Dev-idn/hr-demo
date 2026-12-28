@@ -2,7 +2,7 @@ import { CalendarClock, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AsyncSelect, Badge, Button, Card, DatePicker, Input, Select, Skeleton, Switch, TimePicker } from '../../components/atoms';
 import { loadUserSelectOptions } from '../../lib/async-options';
-import { AlertBanner, EmptyState, FormField, PageHeader, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, PageHeader, Tabs } from '../../components/molecules';
 import { ConfirmDialog, Modal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -249,15 +249,34 @@ export function ShiftSchedulePage({ defaultTab = 'shifts' }: ShiftSchedulePagePr
           subtitle={t.attendance.shiftsSubtitle}
           action={
             activeTab === 'shifts' && canCreate ? (
-              <Button onClick={() => openShiftModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.attendance.addShift}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-shift',
+                    label: t.attendance.addShift,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openShiftModal(),
+                  },
+                ]}
+              />
             ) : activeTab === 'assignments' && canUpdate ? (
-              <Button onClick={openAssignModal} disabled={shifts.length === 0} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Users className="h-4 w-4" aria-hidden="true" />
-                <span>{t.attendance.assignShift}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'assign-shift',
+                    label: t.attendance.assignShift,
+                    icon: <Users className="h-4 w-4" aria-hidden="true" />,
+                    disabled: shifts.length === 0,
+                    onClick: openAssignModal,
+                  },
+                ]}
+              />
             ) : null
           }
         />
@@ -342,28 +361,25 @@ export function ShiftSchedulePage({ defaultTab = 'shifts' }: ShiftSchedulePagePr
                         </span>
                       </p>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {canUpdate ? (
-                        <Button
-                          variant="ghost"
-                          onClick={() => openShiftModal(shift)}
-                          aria-label={`${t.common.edit} ${shift.name}`}
-                          className="h-9 w-9 p-0"
-                        >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      ) : null}
-                      {canDelete ? (
-                        <Button
-                          variant="ghost"
-                          onClick={() => setDeletingShift(shift)}
-                          aria-label={`${t.common.delete} ${shift.name}`}
-                          className="h-9 w-9 p-0 text-danger hover:bg-danger/10"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      ) : null}
-                    </div>
+                    <ActionMenu
+                      items={[
+                        {
+                          key: 'edit',
+                          label: t.common.edit,
+                          icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                          onClick: () => openShiftModal(shift),
+                          hidden: !canUpdate,
+                        },
+                        {
+                          key: 'delete',
+                          label: t.common.delete,
+                          icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                          variant: 'danger',
+                          onClick: () => setDeletingShift(shift),
+                          hidden: !canDelete,
+                        },
+                      ]}
+                    />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {[1, 2, 3, 4, 5, 6, 0].map((d) => {

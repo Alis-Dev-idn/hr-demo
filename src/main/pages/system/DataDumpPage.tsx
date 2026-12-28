@@ -2,7 +2,7 @@ import { CalendarClock, Database, Download, History, ShieldCheck, Trash2 } from 
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AsyncSelect, Badge, Button, Card, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader } from '../../components/molecules';
 import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -498,26 +498,24 @@ export function DataDumpPage() {
                         {new Date(item.createdAt).toLocaleString('id-ID')}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          {item.status === 'completed' ? (
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => void downloadDataDumpHistoryApi(item.id, item.fileName)}
-                            >
-                              <Download className="mr-1.5 h-3.5 w-3.5" />
-                              Unduh
-                            </Button>
-                          ) : null}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label="Hapus riwayat"
-                            onClick={() => void handleDeleteHistoryItem(item.id)}
-                          >
-                            <Trash2 className="h-4 w-4 text-danger" />
-                          </Button>
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'download',
+                              label: 'Unduh',
+                              icon: <Download className="h-4 w-4" aria-hidden="true" />,
+                              onClick: () => void downloadDataDumpHistoryApi(item.id, item.fileName),
+                              hidden: item.status !== 'completed',
+                            },
+                            {
+                              key: 'delete',
+                              label: 'Hapus riwayat',
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              onClick: () => void handleDeleteHistoryItem(item.id),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}

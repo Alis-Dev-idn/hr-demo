@@ -2,7 +2,7 @@ import { Palette, RotateCcw, Save, Sparkles, Trash2, Upload } from 'lucide-react
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { BrandLogo, Button, Card, Input } from '../../components/atoms';
-import { ColorPickerField, FormField, PageHeader, Tabs } from '../../components/molecules';
+import { ActionMenu, ColorPickerField, FormField, PageHeader, Tabs } from '../../components/molecules';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { useAuth } from '../../features/auth/auth.context';
@@ -295,23 +295,32 @@ export function BrandingSettingsPage() {
               : 'Sesuaikan nama brand, ikon/logo, dan palet warna tampilan aplikasi untuk akun Anda (juga digunakan pada header export).'
           }
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              {activeScope === 'global' || userTheme ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => void handleReset()}
-                  disabled={isSaving}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>{activeScope === 'global' ? 'Reset Default' : 'Pakai Default'}</span>
-                </Button>
-              ) : null}
-              <Button type="submit" form="branding-settings-form" isLoading={isSaving}>
-                <Save className="h-4 w-4" />
-                <span>Simpan</span>
-              </Button>
-            </div>
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'save',
+                  label: 'Simpan',
+                  icon: <Save className="h-4 w-4" aria-hidden="true" />,
+                  isLoading: isSaving,
+                  disabled: isSaving,
+                  onClick: () => {
+                    const form = document.getElementById('branding-settings-form') as HTMLFormElement | null;
+                    form?.requestSubmit();
+                  },
+                },
+                {
+                  key: 'reset',
+                  label: activeScope === 'global' ? 'Reset Default' : 'Pakai Default',
+                  icon: <RotateCcw className="h-4 w-4" aria-hidden="true" />,
+                  disabled: isSaving,
+                  onClick: () => void handleReset(),
+                  hidden: !(activeScope === 'global' || userTheme),
+                },
+              ]}
+            />
           }
         />
 

@@ -9,9 +9,11 @@ import {
   Clock,
   Users,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Skeleton } from '../../components/atoms';
+import { Badge, Button, Card, RollingNumber, Skeleton } from '../../components/atoms';
+import { SPRING_SNAPPY, STAGGER_CONTAINER_VARIANTS, STAGGER_ITEM_VARIANTS } from '../../lib/motion';
 import { AlertBanner, QuotaMeter } from '../../components/molecules';
 import { AttendanceTrendChart, MonitoringDashboardView, PromotionReminderCard, WelcomeCard } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
@@ -245,7 +247,7 @@ export function DashboardPage() {
                 </div>
                 <div>
                   <p className="font-display text-3xl font-bold text-secondary tabular-nums">
-                    {summary.approvals.pendingLeaves + summary.approvals.pendingOvertimes}
+                    <RollingNumber value={summary.approvals.pendingLeaves + summary.approvals.pendingOvertimes} />
                   </p>
                   <p className="mt-1 text-xs text-neutral/65 tabular-nums">
                     {t.dashboard.kpiApprovalsSub
@@ -291,29 +293,40 @@ export function DashboardPage() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
                   {t.dashboard.quickLinksLabel}
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <motion.div
+                  variants={STAGGER_CONTAINER_VARIANTS}
+                  initial="hidden"
+                  animate="visible"
+                  className="flex flex-wrap gap-2"
+                >
                   {quickLinks.map((item) => {
                     const Icon = item.icon;
                     return (
-                      <Button
-                        key={item.path}
-                        variant="ghost"
-                        onClick={() => navigate(item.path)}
-                        className="h-9 border border-border bg-white px-3 text-xs hover:border-primary/40 hover:bg-primary/5"
-                      >
-                        <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        <span>{item.label}</span>
-                      </Button>
+                      <motion.div key={item.path} variants={STAGGER_ITEM_VARIANTS} layout>
+                        <Button
+                          variant="ghost"
+                          onClick={() => navigate(item.path)}
+                          className="h-9 border border-border bg-white px-3 text-xs hover:border-primary/40 hover:bg-primary/5"
+                        >
+                          <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </Button>
+                      </motion.div>
                     );
                   })}
-                </div>
+                </motion.div>
               </Card>
             ) : null}
           </>
         ) : summary ? (
           <>
             {/* 4 KPI Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <motion.div
+              variants={STAGGER_CONTAINER_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
               {[
                 {
                   to: '/users',
@@ -359,13 +372,16 @@ export function DashboardPage() {
                     .replace('{overtimes}', String(summary.approvals.pendingOvertimes)),
                 },
               ].map((kpi) => (
-                <button
+                <motion.button
                   key={kpi.to}
+                  variants={STAGGER_ITEM_VARIANTS}
+                  layout
+                  transition={SPRING_SNAPPY}
                   type="button"
                   onClick={() => navigate(kpi.to)}
                   className="w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
-                  <Card className="animate-card-enter h-full p-5 transition-shadow hover:shadow-md">
+                  <Card className="h-full p-5 transition-shadow hover:shadow-md">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold uppercase tracking-wide text-neutral/60">
                         {kpi.label}
@@ -375,13 +391,13 @@ export function DashboardPage() {
                       </div>
                     </div>
                     <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${kpi.valueClass}`}>
-                      {kpi.value}
+                      <RollingNumber value={kpi.value} />
                     </p>
                     <p className="mt-1 text-xs text-neutral/65 tabular-nums">{kpi.sub}</p>
                   </Card>
-                </button>
+                </motion.button>
               ))}
-            </div>
+            </motion.div>
 
             {promoReminders && (promoReminders.orgReminders.length > 0 || promoReminders.myReminders.length > 0) ? (
               <div

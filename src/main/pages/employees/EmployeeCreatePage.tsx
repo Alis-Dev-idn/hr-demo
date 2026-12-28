@@ -29,6 +29,7 @@ import {
   Switch,
 } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   FormField,
   PageHeader,
@@ -545,27 +546,28 @@ export function EmployeeCreatePage() {
             title={`${t.hrMod.addEmployee} (Multiple)`}
             subtitle="Isi data utama langsung pada tabel, lalu buka Detail untuk melengkapi data pribadi, riwayat, atau akun."
             action={
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={isSubmitting || isEmpQuotaFull}
-                  onClick={handleAddEntry}
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Tambah Baris</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  isLoading={isSubmitting}
-                  disabled={isSubmitting || pendingEntries.length === 0 || isEmpQuotaFull}
-                  onClick={() => void handleSaveAll()}
-                >
-                  <Save className="h-4 w-4" aria-hidden="true" />
-                  <span>Simpan Semua ({pendingEntries.length})</span>
-                </Button>
-              </div>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-row',
+                    label: 'Tambah Baris',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    disabled: isSubmitting || isEmpQuotaFull,
+                    onClick: handleAddEntry,
+                  },
+                  {
+                    key: 'save-all',
+                    label: `Simpan Semua (${pendingEntries.length})`,
+                    icon: <Save className="h-4 w-4" aria-hidden="true" />,
+                    isLoading: isSubmitting,
+                    disabled: isSubmitting || pendingEntries.length === 0 || isEmpQuotaFull,
+                    onClick: () => void handleSaveAll(),
+                  },
+                ]}
+              />
             }
           />
         </div>
@@ -809,29 +811,25 @@ export function EmployeeCreatePage() {
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-right">
-                        <div className="inline-flex items-center justify-end gap-1">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setDetailEntryId(entry.localId)}
-                          >
-                            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Detail</span>
-                          </Button>
-                          {entries.length > 1 && !isSaved ? (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={isSubmitting}
-                              aria-label="Hapus Baris"
-                              onClick={() => handleRemoveEntry(entry.localId)}
-                            >
-                              <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
-                            </Button>
-                          ) : null}
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'detail',
+                              label: 'Detail',
+                              icon: <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />,
+                              onClick: () => setDetailEntryId(entry.localId),
+                            },
+                            {
+                              key: 'remove',
+                              label: 'Hapus Baris',
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              disabled: isSubmitting,
+                              onClick: () => handleRemoveEntry(entry.localId),
+                              hidden: !(entries.length > 1 && !isSaved),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   );
@@ -859,6 +857,7 @@ export function EmployeeCreatePage() {
               <div className="space-y-4">
                 <Tabs
                   variant="segmented"
+                  mobilePlacement="inline"
                   activeId={detailEntry.activeTab}
                   onChange={(tab) =>
                     updateEntry(detailEntry.localId, {
@@ -1301,6 +1300,7 @@ export function EmployeeCreatePage() {
                         {!useDefaultPassword ? (
                           <Tabs
                             variant="segmented"
+                            mobilePlacement="inline"
                             activeId={detailEntry.createAccount ? 'new' : 'existing'}
                             onChange={(mode) =>
                               updateEntry(detailEntry.localId, {

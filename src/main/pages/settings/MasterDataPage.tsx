@@ -1,7 +1,7 @@
 import { Database, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge, Button, Card, Input, MultiSelect, Select, Skeleton, Switch } from '../../components/atoms';
-import { AlertBanner, EmptyState, FormField, MapLocationPicker, PageHeader, SearchInput, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, MapLocationPicker, PageHeader, SearchInput, Tabs } from '../../components/molecules';
 import { ConfirmDialog, LocationPreviewModal, Modal, type LocationPreviewData } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -286,10 +286,19 @@ export function MasterDataPage() {
           subtitle={t.hrMod.masterSubtitle}
           action={
             canCreate && tab !== 'regions' ? (
-              <Button onClick={() => openModal()} className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.hrMod.addItem}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-item',
+                    label: t.hrMod.addItem,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openModal(),
+                  },
+                ]}
+              />
             ) : null
           }
         />
@@ -441,18 +450,25 @@ export function MasterDataPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          {canUpdate ? (
-                            <Button variant="ghost" onClick={() => openModal(row)} className="h-9 w-9 p-0">
-                              <Pencil className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          ) : null}
-                          {canDelete ? (
-                            <Button variant="ghost" onClick={() => setDeleteId(row._id)} className="h-9 w-9 p-0 text-danger hover:bg-danger/10">
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          ) : null}
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'edit',
+                              label: t.common.edit,
+                              icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                              onClick: () => openModal(row),
+                              hidden: !canUpdate,
+                            },
+                            {
+                              key: 'delete',
+                              label: t.common.delete,
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              onClick: () => setDeleteId(row._id),
+                              hidden: !canDelete,
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}

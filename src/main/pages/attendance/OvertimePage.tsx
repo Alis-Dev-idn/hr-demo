@@ -1,7 +1,7 @@
 import { Plus, Timer, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Button, DatePicker, Input, TimePicker } from '../../components/atoms';
-import { ApprovalRowActions, ApprovalStatusBadge, FormField, PageHeader, RejectReasonModal } from '../../components/molecules';
+import { ActionMenu, ApprovalRowActions, ApprovalStatusBadge, FormField, PageHeader, RejectReasonModal } from '../../components/molecules';
 import { ApprovalHistoryModal, ApprovalListCard, ApprovalPageAlerts, ConfirmDialog, Modal } from '../../components/organisms';
 import { useAttendanceGuard } from '../../lib/use-attendance-guard';
 import { DashboardLayout } from '../../components/templates';
@@ -126,14 +126,20 @@ export function OvertimePage() {
           subtitle={t.attendance.overtimesSubtitle}
           action={
             canCreate ? (
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                disabled={!canAttend}
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.attendance.addOvertime}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-overtime',
+                    label: t.attendance.addOvertime,
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    disabled: !canAttend,
+                    onClick: () => setIsModalOpen(true),
+                  },
+                ]}
+              />
             ) : null
           }
         />

@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle2, Download, Eye, FileSpreadsheet, Pencil, Refres
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Input, Skeleton } from '../../components/atoms';
-import { AlertBanner, FormField, PageHeader, SearchInput } from '../../components/molecules';
+import { ActionMenu, AlertBanner, FormField, PageHeader, SearchInput } from '../../components/molecules';
 import { ConfirmDialog, Modal, PayslipPreviewCard } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -299,45 +299,47 @@ export function PayrollProcessDetailPage() {
                 {isEditing ? 'Kembali ke Detail' : 'Kembali'}
               </Button>
               {run && !isEditing ? (
-                <Button
-                  variant="secondary"
-                  isLoading={isExportingExcel}
-                  loadingText="Menyiapkan..."
-                  disabled={(detailRun?.slips.length ?? 0) === 0 || isExportingExcel}
-                  onClick={() => {
-                    if (!id || isExportingExcel) return;
-                    setConfirmExportAction('excel');
-                  }}
-                >
-                  <FileSpreadsheet className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                  <span>Export Excel</span>
-                </Button>
-              ) : null}
-              {canEditThisRun && !isEditing ? (
-                <>
-                  <Button
-                    variant="secondary"
-                    disabled={isActionLoading}
-                    onClick={() => void handleRecalculate()}
-                  >
-                    <RefreshCw className="mr-1.5 h-4 w-4" />
-                    Hitung Ulang
-                  </Button>
-                  <Button variant="secondary" onClick={() => setIsEditing(true)}>
-                    <Pencil className="mr-1.5 h-4 w-4" />
-                    Edit
-                  </Button>
-                  {run?.status === 'draft' ? (
-                    <Button
-                      variant="primary"
-                      disabled={isActionLoading}
-                      onClick={() => void handleSubmitApproval()}
-                    >
-                      <Send className="mr-1.5 h-4 w-4" />
-                      Ajukan Approval
-                    </Button>
-                  ) : null}
-                </>
+                <ActionMenu
+                  alwaysMenu
+                  size="md"
+                  triggerVariant="ghost"
+                  items={[
+                    {
+                      key: 'export-excel',
+                      label: isExportingExcel ? 'Menyiapkan...' : 'Export Excel',
+                      icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                      isLoading: isExportingExcel,
+                      disabled: (detailRun?.slips.length ?? 0) === 0 || isExportingExcel,
+                      onClick: () => {
+                        if (!id || isExportingExcel) return;
+                        setConfirmExportAction('excel');
+                      },
+                    },
+                    {
+                      key: 'recalculate',
+                      label: 'Hitung Ulang',
+                      icon: <RefreshCw className="h-4 w-4" aria-hidden="true" />,
+                      disabled: isActionLoading,
+                      onClick: () => void handleRecalculate(),
+                      hidden: !canEditThisRun,
+                    },
+                    {
+                      key: 'edit',
+                      label: 'Edit',
+                      icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                      onClick: () => setIsEditing(true),
+                      hidden: !canEditThisRun,
+                    },
+                    {
+                      key: 'submit-approval',
+                      label: 'Ajukan Approval',
+                      icon: <Send className="h-4 w-4 text-primary" aria-hidden="true" />,
+                      disabled: isActionLoading,
+                      onClick: () => void handleSubmitApproval(),
+                      hidden: !(canEditThisRun && run?.status === 'draft'),
+                    },
+                  ]}
+                />
               ) : null}
             </div>
           }

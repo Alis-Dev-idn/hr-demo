@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, Eye, FileText, RefreshCw } from 'lucide-reac
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AsyncSelect, Badge, Button, Card, DatePicker, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, Pagination, SearchInput, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, Pagination, SearchInput, Tabs } from '../../components/molecules';
 import { Modal, ResponsiveFilterBar } from '../../components/organisms';
 import { useMobileFilterDraft } from '../../lib/use-mobile-filter-draft';
 import { DashboardLayout } from '../../components/templates';
@@ -240,10 +240,20 @@ export function AuditLogsPage() {
           title={title}
           subtitle={t.auditLogs.subtitle}
           action={
-            <Button variant="ghost" onClick={() => void loadLogs()} disabled={isLoading}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-              {t.common.retry}
-            </Button>
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'retry',
+                  label: t.common.retry,
+                  icon: <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />,
+                  disabled: isLoading,
+                  onClick: () => void loadLogs(),
+                },
+              ]}
+            />
           }
         />
 

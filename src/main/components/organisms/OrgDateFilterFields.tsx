@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { MasterDepartmentDto, MasterPositionDto } from '../../features/settings/settings.schema';
 import type { OrgDateFilterState } from '../../lib/use-org-date-filters';
 import { DatePicker, Select } from '../atoms';
@@ -144,6 +144,11 @@ interface OrgDateFilterBarProps {
   clearLabel: string;
   departmentLabel: string;
   positionLabel: string;
+  extraFilters?: (isMobileModal: boolean) => ReactNode;
+  extraActiveCount?: number;
+  onOpenExtra?: () => void;
+  onApplyExtra?: () => void;
+  onResetExtra?: () => void;
 }
 
 export function OrgDateFilterBar({
@@ -154,13 +159,27 @@ export function OrgDateFilterBar({
   clearLabel,
   departmentLabel,
   positionLabel,
+  extraFilters,
+  extraActiveCount = 0,
+  onOpenExtra,
+  onApplyExtra,
+  onResetExtra,
 }: Readonly<OrgDateFilterBarProps>) {
   return (
     <ResponsiveFilterBar
-      activeFilterCount={filters.activeFilterCount}
-      onOpenMobileFilters={filters.openMobileFilters}
-      onApplyMobileFilters={filters.applyMobileFilters}
-      onResetFilters={filters.resetFilters}
+      activeFilterCount={filters.activeFilterCount + extraActiveCount}
+      onOpenMobileFilters={() => {
+        filters.openMobileFilters();
+        onOpenExtra?.();
+      }}
+      onApplyMobileFilters={() => {
+        filters.applyMobileFilters();
+        onApplyExtra?.();
+      }}
+      onResetFilters={() => {
+        filters.resetFilters();
+        onResetExtra?.();
+      }}
       modalTitle={modalTitle}
       search={
         <SearchInput
@@ -171,27 +190,30 @@ export function OrgDateFilterBar({
         />
       }
       renderFilters={(isMobileModal) => (
-        <OrgDateFilterFields
-          isMobileModal={isMobileModal}
-          canFilterOrg={canFilterOrg}
-          values={filters.appliedFilters}
-          draftValues={filters.draftFilters}
-          setValues={{
-            setFilterDeptId: filters.setFilterDeptId,
-            setFilterPosId: filters.setFilterPosId,
-            setDateFrom: filters.setDateFrom,
-            setDateTo: filters.setDateTo,
-          }}
-          setDraftValues={filters.setDraftFilters}
-          departments={filters.departments}
-          positions={filters.positions}
-          isLoadingDepts={filters.isLoadingDepts}
-          isLoadingPositions={filters.isLoadingPositions}
-          ensureDepartments={filters.ensureDepartments}
-          ensurePositions={filters.ensurePositions}
-          departmentLabel={departmentLabel}
-          positionLabel={positionLabel}
-        />
+        <>
+          {extraFilters?.(isMobileModal)}
+          <OrgDateFilterFields
+            isMobileModal={isMobileModal}
+            canFilterOrg={canFilterOrg}
+            values={filters.appliedFilters}
+            draftValues={filters.draftFilters}
+            setValues={{
+              setFilterDeptId: filters.setFilterDeptId,
+              setFilterPosId: filters.setFilterPosId,
+              setDateFrom: filters.setDateFrom,
+              setDateTo: filters.setDateTo,
+            }}
+            setDraftValues={filters.setDraftFilters}
+            departments={filters.departments}
+            positions={filters.positions}
+            isLoadingDepts={filters.isLoadingDepts}
+            isLoadingPositions={filters.isLoadingPositions}
+            ensureDepartments={filters.ensureDepartments}
+            ensurePositions={filters.ensurePositions}
+            departmentLabel={departmentLabel}
+            positionLabel={positionLabel}
+          />
+        </>
       )}
     />
   );

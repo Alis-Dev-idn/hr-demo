@@ -1,6 +1,7 @@
+import { Clock, Sliders } from 'lucide-react';
 import { useState } from 'react';
 import { Input, Switch, TimePicker } from '../../components/atoms';
-import { FormField } from '../../components/molecules';
+import { FormField, FormSection } from '../../components/molecules';
 import { SettingsPageShell } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { PermissionActionCode, PermissionSubMenuCode } from '../../data';
@@ -65,26 +66,33 @@ export function SystemRulesPage() {
       onSubmit={handleSubmit}
       onDirty={() => setIsDirty(true)}
     >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <FormField id="rule-start" label="Jam Masuk Default">
-                  <TimePicker id="rule-start" value={workStartTime} onChange={setWorkStartTime} disabled={!canUpdate} ariaLabel="Jam Masuk Default" />
-                </FormField>
-                <FormField id="rule-end" label="Jam Pulang Default">
-                  <TimePicker id="rule-end" value={workEndTime} onChange={setWorkEndTime} disabled={!canUpdate} ariaLabel="Jam Pulang Default" />
-                </FormField>
-                <FormField id="rule-late" label={t.hrMod.defaultLateTol}>
-                  <Input id="rule-late" type="number" min={0} value={lateTol} onChange={(e) => setLateTol(e.target.value)} disabled={!canUpdate} />
-                </FormField>
-                <FormField id="rule-hours" label={t.hrMod.standardWorkHours}>
-                  <Input id="rule-hours" type="number" min={1} max={24} value={workHours} onChange={(e) => setWorkHours(e.target.value)} disabled={!canUpdate} />
-                </FormField>
-                <FormField id="rule-leave" label={t.hrMod.defaultAnnualLeave}>
-                  <Input id="rule-leave" type="number" min={0} value={leaveDays} onChange={(e) => setLeaveDays(e.target.value)} disabled={!canUpdate} />
-                </FormField>
-              </div>
-              <div className="space-y-3 rounded-xl border border-border bg-surface/50 p-4">
-                <Switch id="rule-loc" checked={requireLoc} onChange={setRequireLoc} disabled={!canUpdate} label={t.hrMod.requireLocation} />
-                <Switch id="rule-alpha" checked={autoAlpha} onChange={setAutoAlpha} disabled={!canUpdate} label={t.hrMod.autoAlpha} />
+              <div className="space-y-4">
+                <FormSection title="Jam Kerja & Cuti Default" icon={<Clock className="h-4 w-4" />} defaultOpen>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    <FormField id="rule-start" label="Jam Masuk Default">
+                      <TimePicker id="rule-start" value={workStartTime} onChange={setWorkStartTime} disabled={!canUpdate} ariaLabel="Jam Masuk Default" />
+                    </FormField>
+                    <FormField id="rule-end" label="Jam Pulang Default">
+                      <TimePicker id="rule-end" value={workEndTime} onChange={setWorkEndTime} disabled={!canUpdate} ariaLabel="Jam Pulang Default" />
+                    </FormField>
+                    <FormField id="rule-late" label={t.hrMod.defaultLateTol}>
+                      <Input id="rule-late" type="number" min={0} value={lateTol} onChange={(e) => setLateTol(e.target.value)} disabled={!canUpdate} />
+                    </FormField>
+                    <FormField id="rule-hours" label={t.hrMod.standardWorkHours}>
+                      <Input id="rule-hours" type="number" min={1} max={24} value={workHours} onChange={(e) => setWorkHours(e.target.value)} disabled={!canUpdate} />
+                    </FormField>
+                    <FormField id="rule-leave" label={t.hrMod.defaultAnnualLeave}>
+                      <Input id="rule-leave" type="number" min={0} value={leaveDays} onChange={(e) => setLeaveDays(e.target.value)} disabled={!canUpdate} />
+                    </FormField>
+                  </div>
+                </FormSection>
+
+                <FormSection title="Aturan Absensi & Otomatisasi" icon={<Sliders className="h-4 w-4" />} defaultOpen>
+                  <div className="space-y-3">
+                    <Switch id="rule-loc" checked={requireLoc} onChange={setRequireLoc} disabled={!canUpdate} label={t.hrMod.requireLocation} />
+                    <Switch id="rule-alpha" checked={autoAlpha} onChange={setAutoAlpha} disabled={!canUpdate} label={t.hrMod.autoAlpha} />
+                  </div>
+                </FormSection>
               </div>
     </SettingsPageShell>
   );

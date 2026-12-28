@@ -1,8 +1,8 @@
-import { ArrowLeft, Briefcase, Pencil, Save, UserCheck } from 'lucide-react';
+import { ArrowLeft, Briefcase, MapPin, Pencil, Save, UserCheck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, FormField, PageHeader, RegionAddressFields } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, FormField, FormSection, PageHeader, RegionAddressFields } from '../../components/molecules';
 import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -186,10 +186,19 @@ export function MyEmployeeProfilePage() {
                     </Button>
                   </>
                 ) : (
-                  <Button variant="primary" onClick={() => setIsEditing(true)}>
-                    <Pencil className="mr-1.5 h-4 w-4" />
-                    Edit
-                  </Button>
+                  <ActionMenu
+                    alwaysMenu
+                    size="md"
+                    triggerVariant="ghost"
+                    items={[
+                      {
+                        key: 'edit',
+                        label: 'Edit',
+                        icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                        onClick: () => setIsEditing(true),
+                      },
+                    ]}
+                  />
                 )
               ) : null}
             </div>
@@ -284,48 +293,47 @@ export function MyEmployeeProfilePage() {
                   </FormField>
                 );
                 return (
-                  <>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {renderProfileInput('my-emp-email', 'Email', email, setEmail, { type: 'email' })}
-                      {renderProfileInput('my-emp-phone', 'No. HP / Telepon', phone, setPhone)}
-                      {renderProfileInput('my-emp-nik', 'NIK KTP', nikKtp, setNikKtp)}
-                      <FormField id="my-emp-gender" label="Jenis Kelamin">
-                        <Select
-                          id="my-emp-gender"
-                          value={gender}
-                          onChange={(v) => setGender(v as '' | 'male' | 'female')}
-                          disabled={!isFormEditable}
-                          options={[
-                            { value: '', label: '— Pilih —' },
-                            { value: 'male', label: 'Laki-laki' },
-                            { value: 'female', label: 'Perempuan' },
-                          ]}
-                        />
-                      </FormField>
-                      {renderProfileInput('my-emp-bplace', 'Tempat Lahir', birthPlace, setBirthPlace)}
-                      <FormField id="my-emp-bdate" label="Tanggal Lahir">
-                        <DatePicker
-                          id="my-emp-bdate"
-                          value={birthDate}
-                          onChange={setBirthDate}
-                          disabled={!isFormEditable}
-                          ariaLabel="Tanggal Lahir"
-                        />
-                      </FormField>
-                      {renderProfileInput('my-emp-edu', 'Pendidikan Terakhir', educationLevel, setEducationLevel)}
-                      {renderProfileInput('my-emp-major', 'Jurusan', educationMajor, setEducationMajor)}
-                      {renderProfileInput('my-emp-mother', 'Nama Ibu Kandung', motherName, setMotherName)}
-                      {renderProfileInput('my-emp-blood', 'Golongan Darah', bloodType, setBloodType)}
-                      {renderProfileInput('my-emp-rek', 'No. Rekening', bankAccountNumber, setBankAccountNumber)}
-                      {renderProfileInput('my-emp-ptkp', 'Status Pajak / PTKP', maritalTaxStatus, setMaritalTaxStatus, {
-                        placeholder: 'mis. TK/0, K/1',
-                      })}
-                    </div>
+                  <div className="space-y-4">
+                    <FormSection title="Kontak, Identitas & Rekening" icon={<UserCheck className="h-4 w-4" />} defaultOpen>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {renderProfileInput('my-emp-email', 'Email', email, setEmail, { type: 'email' })}
+                        {renderProfileInput('my-emp-phone', 'No. HP / Telepon', phone, setPhone)}
+                        {renderProfileInput('my-emp-nik', 'NIK KTP', nikKtp, setNikKtp)}
+                        <FormField id="my-emp-gender" label="Jenis Kelamin">
+                          <Select
+                            id="my-emp-gender"
+                            value={gender}
+                            onChange={(v) => setGender(v as '' | 'male' | 'female')}
+                            disabled={!isFormEditable}
+                            options={[
+                              { value: '', label: '— Pilih —' },
+                              { value: 'male', label: 'Laki-laki' },
+                              { value: 'female', label: 'Perempuan' },
+                            ]}
+                          />
+                        </FormField>
+                        {renderProfileInput('my-emp-bplace', 'Tempat Lahir', birthPlace, setBirthPlace)}
+                        <FormField id="my-emp-bdate" label="Tanggal Lahir">
+                          <DatePicker
+                            id="my-emp-bdate"
+                            value={birthDate}
+                            onChange={setBirthDate}
+                            disabled={!isFormEditable}
+                            ariaLabel="Tanggal Lahir"
+                          />
+                        </FormField>
+                        {renderProfileInput('my-emp-edu', 'Pendidikan Terakhir', educationLevel, setEducationLevel)}
+                        {renderProfileInput('my-emp-major', 'Jurusan', educationMajor, setEducationMajor)}
+                        {renderProfileInput('my-emp-mother', 'Nama Ibu Kandung', motherName, setMotherName)}
+                        {renderProfileInput('my-emp-blood', 'Golongan Darah', bloodType, setBloodType)}
+                        {renderProfileInput('my-emp-rek', 'No. Rekening', bankAccountNumber, setBankAccountNumber)}
+                        {renderProfileInput('my-emp-ptkp', 'Status Pajak / PTKP', maritalTaxStatus, setMaritalTaxStatus, {
+                          placeholder: 'mis. TK/0, K/1',
+                        })}
+                      </div>
+                    </FormSection>
 
-                    <div className="border-t border-border pt-4">
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral/65">
-                        Alamat Domisili / KTP
-                      </p>
+                    <FormSection title="Alamat Domisili / KTP" icon={<MapPin className="h-4 w-4" />} defaultOpen>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div className="sm:col-span-2 lg:col-span-3">
                           {renderProfileInput('my-emp-street', 'Jalan / Alamat', street, setStreet)}
@@ -359,8 +367,8 @@ export function MyEmployeeProfilePage() {
                           }}
                         />
                       </div>
-                    </div>
-                  </>
+                    </FormSection>
+                  </div>
                 );
               })()}
 

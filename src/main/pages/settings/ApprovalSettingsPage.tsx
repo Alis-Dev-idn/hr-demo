@@ -28,7 +28,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Badge, Button, Card, Checkbox, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, SearchInput } from '../../components/molecules';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, SearchInput } from '../../components/molecules';
 import { Modal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -1127,15 +1127,24 @@ export function ApprovalSettingsPage() {
           subtitle="Atur approver per departemen berdasarkan jabatan departemen tersebut maupun pegawai terpilih."
           action={
             canUpdate && departments.length > 0 ? (
-              <Button
-                type="submit"
-                form="approval-settings-form"
-                isLoading={isSaving}
-                loadingText={t.common.saving}
-              >
-                <Save className="h-4 w-4" aria-hidden="true" />
-                <span>Simpan</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'save',
+                    label: isSaving ? t.common.saving : 'Simpan',
+                    icon: <Save className="h-4 w-4" aria-hidden="true" />,
+                    isLoading: isSaving,
+                    disabled: isSaving,
+                    onClick: () => {
+                      const form = document.getElementById('approval-settings-form') as HTMLFormElement | null;
+                      form?.requestSubmit();
+                    },
+                  },
+                ]}
+              />
             ) : null
           }
         />

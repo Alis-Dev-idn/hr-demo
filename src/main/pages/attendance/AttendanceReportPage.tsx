@@ -1,7 +1,7 @@
 import { BarChart3, FileSpreadsheet, FileText } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card, DatePicker, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, CardToolbar, EmptyState, PageHeader, Pagination, SearchInput } from '../../components/molecules';
+import { Badge, Card, DatePicker, Select, Skeleton } from '../../components/atoms';
+import { ActionMenu, AlertBanner, CardToolbar, EmptyState, PageHeader, Pagination, SearchInput } from '../../components/molecules';
 import { AttendanceTrendChart, DepartmentPerformanceCharts } from '../../components/organisms';
 import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
@@ -130,29 +130,29 @@ export function AttendanceReportPage() {
           title={t.hrMod.reportAttendanceTitle}
           subtitle={t.hrMod.reportAttendanceSubtitle}
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                onClick={() => setConfirmExportFormat('excel')}
-                isLoading={exportingFormat === 'excel'}
-                loadingText="Menyiapkan..."
-                disabled={!report || report.rows.length === 0 || Boolean(exportingFormat)}
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-                <span>Export Excel</span>
-              </Button>
-              <Button
-                onClick={() => setConfirmExportFormat('pdf')}
-                isLoading={exportingFormat === 'pdf'}
-                loadingText="Menyiapkan..."
-                disabled={!report || report.rows.length === 0 || Boolean(exportingFormat)}
-                className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm"
-              >
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>Export PDF</span>
-              </Button>
-            </div>
+            <ActionMenu
+              alwaysMenu
+              size="md"
+              triggerVariant="ghost"
+              items={[
+                {
+                  key: 'export-excel',
+                  label: exportingFormat === 'excel' ? 'Menyiapkan Excel...' : 'Export Excel',
+                  icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                  isLoading: exportingFormat === 'excel',
+                  disabled: !report || report.rows.length === 0 || Boolean(exportingFormat),
+                  onClick: () => setConfirmExportFormat('excel'),
+                },
+                {
+                  key: 'export-pdf',
+                  label: exportingFormat === 'pdf' ? 'Menyiapkan PDF...' : 'Export PDF',
+                  icon: <FileText className="h-4 w-4" aria-hidden="true" />,
+                  isLoading: exportingFormat === 'pdf',
+                  disabled: !report || report.rows.length === 0 || Boolean(exportingFormat),
+                  onClick: () => setConfirmExportFormat('pdf'),
+                },
+              ]}
+            />
           }
         />
 

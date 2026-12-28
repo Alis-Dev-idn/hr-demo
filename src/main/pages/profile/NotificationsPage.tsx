@@ -1,8 +1,8 @@
 import { AlertTriangle, Bell, CheckCheck, CheckCircle2, Clock, Info } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, Pagination, Tabs } from '../../components/molecules';
+import { Card, Skeleton } from '../../components/atoms';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, Pagination, Tabs } from '../../components/molecules';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { useAuth } from '../../features/auth/auth.context';
@@ -102,10 +102,19 @@ export function NotificationsPage() {
           subtitle={t.notifications.subtitle}
           action={
             unreadCount > 0 ? (
-              <Button variant="secondary" onClick={() => void handleMarkAll()}>
-                <CheckCheck className="h-4 w-4" />
-                <span>{t.notifications.markAllRead}</span>
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'mark-all-read',
+                    label: t.notifications.markAllRead,
+                    icon: <CheckCheck className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => void handleMarkAll(),
+                  },
+                ]}
+              />
             ) : undefined
           }
         />

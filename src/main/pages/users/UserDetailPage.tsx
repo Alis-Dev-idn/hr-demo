@@ -3,8 +3,8 @@ import { formatEpochDate } from '../../utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Card, Input, Select, Skeleton, Switch } from '../../components/atoms';
-import { AlertBanner, EmptyState, FormField, PageHeader, Pagination, QuotaMeter, SearchInput } from '../../components/molecules';
-import { ConfirmDialog, Modal } from '../../components/organisms';
+import { ActionMenu, AlertBanner, EmptyState, FormField, PageHeader, Pagination, QuotaMeter, SearchInput } from '../../components/molecules';
+import { ConfirmDialog } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
 import { PermissionActionCode, PermissionSubMenuCode } from '../../data';
@@ -12,6 +12,7 @@ import { useAuth } from '../../features/auth/auth.context';
 import { listPermissionsApi, listRolesApi } from '../../features/roles/roles.api';
 import type { PermissionDto, RoleDto } from '../../features/roles/roles.schema';
 import { UserFormModal } from '../../features/users/UserFormModal';
+import { UserPermanentDeleteModals } from '../../features/users/UserPermanentDeleteModals';
 import { UserPermissionModal } from '../../features/users/UserPermissionModal';
 import {
   deactivateUserApi,
@@ -343,62 +344,54 @@ export function UserDetailPage() {
             title={detailUser ? `@${detailUser.username}` : t.users.detailTitle}
             subtitle={t.users.detailSubtitle}
             action={
-              detailUser ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  {canUpdate ? (
-                    <>
-                      <Button
-                        variant="secondary"
-                        disabled={targetIsSuperAdmin || disableEdit}
-                        title={
-                          targetIsSuperAdmin
-                            ? t.users.superAdminProtected
-                            : t.users.customPermsAction
-                        }
-                        onClick={() => {
-                          setIsPermOpen(true);
-                          void ensurePermissionsLoaded();
-                        }}
-                      >
-                        <KeyRound className="h-4 w-4" aria-hidden="true" />
-                        <span>{t.users.customPermsAction}</span>
-                      </Button>
-                      <Button
-                        variant="primary"
-                        disabled={disableEdit}
-                        title={disableEdit ? t.users.superAdminProtected : t.common.edit}
-                        onClick={() => {
-                          setIsFormOpen(true);
-                          void ensureRolesLoaded();
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                        <span>{t.common.edit}</span>
-                      </Button>
-                    </>
-                  ) : null}
-                  {canDelete ? (
-                    <>
-                      <Button
-                        variant="secondary"
-                        disabled={disableDeactivate}
-                        onClick={() => setIsDeactivateOpen(true)}
-                      >
-                        <Ban className="h-4 w-4" aria-hidden="true" />
-                        <span>{t.users.deactivateConfirm}</span>
-                      </Button>
-                      <Button
-                        variant="danger"
-                        disabled={disablePermanentDelete || isLoadingDeleteImpact}
-                        isLoading={isLoadingDeleteImpact}
-                        onClick={() => void handleOpenPermanentDelete()}
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        <span>Hapus Permanen</span>
-                      </Button>
-                    </>
-                  ) : null}
-                </div>
+              detailUser && (canUpdate || canDelete) ? (
+                <ActionMenu
+                  alwaysMenu
+                  size="md"
+                  triggerVariant="ghost"
+                  items={[
+                    {
+                      key: 'edit',
+                      label: t.common.edit,
+                      icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                      disabled: disableEdit,
+                      onClick: () => {
+                        setIsFormOpen(true);
+                        void ensureRolesLoaded();
+                      },
+                      hidden: !canUpdate,
+                    },
+                    {
+                      key: 'custom-perms',
+                      label: t.users.customPermsAction,
+                      icon: <KeyRound className="h-4 w-4" aria-hidden="true" />,
+                      disabled: targetIsSuperAdmin || disableEdit,
+                      onClick: () => {
+                        setIsPermOpen(true);
+                        void ensurePermissionsLoaded();
+                      },
+                      hidden: !canUpdate,
+                    },
+                    {
+                      key: 'deactivate',
+                      label: t.users.deactivateConfirm,
+                      icon: <Ban className="h-4 w-4" aria-hidden="true" />,
+                      disabled: disableDeactivate,
+                      onClick: () => setIsDeactivateOpen(true),
+                      hidden: !canDelete,
+                    },
+                    {
+                      key: 'permanent-delete',
+                      label: 'Hapus Permanen',
+                      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                      variant: 'danger',
+                      isLoading: isLoadingDeleteImpact,
+                      disabled: disablePermanentDelete || isLoadingDeleteImpact,
+                      onClick: () => void handleOpenPermanentDelete(),
+                      hidden: !canDelete,
+                    },
+                  ]}
+                />
               ) : null
             }
           />
@@ -1051,78 +1044,23 @@ export function UserDetailPage() {
         onCancel={() => setIsDeactivateOpen(false)}
       />
 
-      <ConfirmDialog
-        isOpen={isPermanentStep1Open}
-        variant="danger"
-        icon={<Trash2 className="h-5 w-5" aria-hidden="true" />}
-        title={`Hapus Permanen @${detailUser?.username ?? ''}?`}
-        description={
-          permanentDeleteImpact
-            ? `Aksi ini akan menghapus akun @${permanentDeleteImpact.username} beserta ${permanentDeleteImpact.subUserCount} sub-user di bawah hierarkinya (total ${permanentDeleteImpact.totalUsersAffected} akun) dan melepas relasi ${permanentDeleteImpact.linkedEmployeeCount} pegawai terkait. Data yang dihapus tidak dapat dipulihkan.`
-            : 'Aksi ini akan menghapus akun beserta seluruh hierarkinya secara permanen dan tidak dapat dipulihkan.'
-        }
-        confirmLabel="Lanjutkan Konfirmasi"
+      <UserPermanentDeleteModals
+        username={detailUser?.username}
+        impact={permanentDeleteImpact}
+        isStep1Open={isPermanentStep1Open}
+        isStep2Open={isPermanentStep2Open}
+        confirmText={permanentConfirmText}
+        isDeleting={isPermanentDeleting}
         cancelLabel={t.common.cancel}
-        onConfirm={() => {
+        onConfirmTextChange={setPermanentConfirmText}
+        onCloseStep1={() => setIsPermanentStep1Open(false)}
+        onProceedToStep2={() => {
           setIsPermanentStep1Open(false);
           setIsPermanentStep2Open(true);
         }}
-        onCancel={() => setIsPermanentStep1Open(false)}
+        onCloseStep2={() => setIsPermanentStep2Open(false)}
+        onConfirmDelete={() => void handleConfirmPermanentDelete()}
       />
-
-      <Modal
-        isOpen={isPermanentStep2Open}
-        title="Konfirmasi Akhir Hapus Permanen"
-        size="sm"
-        onClose={() => {
-          if (!isPermanentDeleting) setIsPermanentStep2Open(false);
-        }}
-      >
-        <div className="space-y-4">
-          <AlertBanner
-            variant="error"
-            message={`Penghapusan permanen akan menghapus ${permanentDeleteImpact?.totalUsersAffected ?? 1} akun dan melepas ${permanentDeleteImpact?.linkedEmployeeCount ?? 0} relasi pegawai.`}
-          />
-          <FormField
-            id="permanent-delete-username-confirm"
-            label={`Ketik username "${detailUser?.username ?? ''}" untuk mengonfirmasi:`}
-            required
-          >
-            <Input
-              id="permanent-delete-username-confirm"
-              value={permanentConfirmText}
-              onChange={(e) => setPermanentConfirmText(e.target.value)}
-              placeholder={detailUser?.username ?? ''}
-              autoComplete="off"
-              disabled={isPermanentDeleting}
-            />
-          </FormField>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={isPermanentDeleting}
-              onClick={() => setIsPermanentStep2Open(false)}
-            >
-              {t.common.cancel}
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              isLoading={isPermanentDeleting}
-              disabled={
-                isPermanentDeleting ||
-                !detailUser ||
-                permanentConfirmText.trim() !== detailUser.username
-              }
-              onClick={() => void handleConfirmPermanentDelete()}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Hapus Permanen Sekarang</span>
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </DashboardLayout>
   );
 }

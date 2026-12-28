@@ -2,8 +2,8 @@ import { formatRp } from '../../utils';
 import { ClipboardCheck, Eye, FileSpreadsheet, Play, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Badge, Button, Card, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, EmptyState, PageHeader, SearchInput, Tabs } from '../../components/molecules';
+import { Badge, Card, Select, Skeleton } from '../../components/atoms';
+import { ActionMenu, AlertBanner, EmptyState, PageHeader, SearchInput, Tabs } from '../../components/molecules';
 import { ConfirmDialog, ResponsiveFilterBar } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -233,20 +233,27 @@ export function PayrollProcessPage({ defaultTab = 'process' }: PayrollProcessPag
           subtitle="Kelola perhitungan penggajian bulanan dan persetujuan finalisasi Slip Gaji."
           action={
             activeTab === 'process' && (canCreate || canImportPayroll) ? (
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                {canImportPayroll ? (
-                  <Button variant="secondary" onClick={() => setIsImportOpen(true)}>
-                    <FileSpreadsheet className="mr-1.5 h-4 w-4" />
-                    Import Excel
-                  </Button>
-                ) : null}
-                {canCreate ? (
-                  <Button variant="primary" onClick={() => navigate('/payroll/process/new')}>
-                    <Play className="mr-1.5 h-4 w-4" />
-                    Buat Proses Payroll
-                  </Button>
-                ) : null}
-              </div>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'create-payroll',
+                    label: 'Buat Proses Payroll',
+                    icon: <Play className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => navigate('/payroll/process/new'),
+                    hidden: !canCreate,
+                  },
+                  {
+                    key: 'import-excel',
+                    label: 'Import Excel',
+                    icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => setIsImportOpen(true),
+                    hidden: !canImportPayroll,
+                  },
+                ]}
+              />
             ) : undefined
           }
         />
@@ -266,6 +273,7 @@ export function PayrollProcessPage({ defaultTab = 'process' }: PayrollProcessPag
             <div className="border-b border-border px-4 py-3">
               <Tabs
                 variant="segmented"
+                mobilePlacement="inline"
                 activeId={approvalFilter}
                 onChange={(id) => setApprovalFilter(id as 'pending' | 'history')}
                 items={[
@@ -402,56 +410,45 @@ export function PayrollProcessPage({ defaultTab = 'process' }: PayrollProcessPag
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void handleViewDetail(run.id)}
-                            title={
-                              activeTab === 'approvals' && run.status === 'pending_approval'
-                                ? 'Tinjau & Proses'
-                                : 'Lihat rincian'
-                            }
-                            aria-label={
-                              activeTab === 'approvals' && run.status === 'pending_approval'
-                                ? 'Tinjau & Proses'
-                                : 'Lihat rincian'
-                            }
-                            className="h-8 w-8 p-0 text-primary hover:bg-primary/10"
-                          >
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                          {activeTab === 'process' && canUpdate && (run.status === 'draft' || run.status === 'rejected') ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => void handleRecalculate(run.id)}
-                              aria-label="Hitung ulang"
-                            >
-                              <RefreshCw className="h-4 w-4" />
-                            </Button>
-                          ) : null}
-                          {activeTab === 'process' && canUpdate && run.status === 'draft' ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => void handleSubmitApproval(run.id)}
-                              aria-label="Ajukan approval"
-                            >
-                              <Send className="h-4 w-4 text-primary" />
-                            </Button>
-                          ) : null}
-                          {activeTab === 'process' && canDelete && run.status !== 'approved' ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setDeletingRun(run)}
-                              aria-label="Hapus"
-                            >
-                              <Trash2 className="h-4 w-4 text-danger" />
-                            </Button>
-                          ) : null}
-                        </div>
+                        <ActionMenu
+                          items={[
+                            {
+                              key: 'detail',
+                              label:
+                                activeTab === 'approvals' && run.status === 'pending_approval'
+                                  ? 'Tinjau & Proses'
+                                  : 'Lihat rincian',
+                              icon: <Eye className="h-4 w-4 text-primary" aria-hidden="true" />,
+                              onClick: () => void handleViewDetail(run.id),
+                            },
+                            {
+                              key: 'recalculate',
+                              label: 'Hitung ulang',
+                              icon: <RefreshCw className="h-4 w-4" aria-hidden="true" />,
+                              onClick: () => void handleRecalculate(run.id),
+                              hidden: !(
+                                activeTab === 'process' &&
+                                canUpdate &&
+                                (run.status === 'draft' || run.status === 'rejected')
+                              ),
+                            },
+                            {
+                              key: 'submit',
+                              label: 'Ajukan approval',
+                              icon: <Send className="h-4 w-4 text-primary" aria-hidden="true" />,
+                              onClick: () => void handleSubmitApproval(run.id),
+                              hidden: !(activeTab === 'process' && canUpdate && run.status === 'draft'),
+                            },
+                            {
+                              key: 'delete',
+                              label: 'Hapus',
+                              icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                              variant: 'danger',
+                              onClick: () => setDeletingRun(run),
+                              hidden: !(activeTab === 'process' && canDelete && run.status !== 'approved'),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}

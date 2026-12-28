@@ -3,7 +3,7 @@ import { Eye, Plus, Receipt } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AsyncSelect, Badge, Button, Card, CurrencyInput, DatePicker, Input, Select, Skeleton } from '../../components/atoms';
-import { AlertBanner, ApprovalRowActions, CardToolbar, EmptyState, FormField, PageHeader, Pagination, RejectReasonModal, SearchInput, Tabs } from '../../components/molecules';
+import { ActionMenu, AlertBanner, ApprovalRowActions, CardToolbar, EmptyState, FormField, PageHeader, Pagination, RejectReasonModal, SearchInput, Tabs } from '../../components/molecules';
 import { ApprovalHistoryModal, ConfirmDialog, FilePreviewModal, Modal } from '../../components/organisms';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -187,10 +187,19 @@ export function PayrollReimbursementsPage({
             subtitle="Pengajuan dan persetujuan klaim reimbursement pegawai untuk dibayarkan melalui payroll."
             action={
               canCreate ? (
-                <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-                  <Plus className="mr-1.5 h-4 w-4" />
-                  Ajukan Klaim
-                </Button>
+                <ActionMenu
+                  alwaysMenu
+                  size="md"
+                  triggerVariant="ghost"
+                  items={[
+                    {
+                      key: 'create-reimb',
+                      label: 'Ajukan Klaim',
+                      icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                      onClick: () => setIsModalOpen(true),
+                    },
+                  ]}
+                />
               ) : undefined
             }
           />

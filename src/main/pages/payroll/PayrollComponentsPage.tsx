@@ -15,6 +15,7 @@ import {
   Switch,
 } from '../../components/atoms';
 import {
+  ActionMenu,
   AlertBanner,
   EmptyState,
   FormField,
@@ -559,15 +560,33 @@ export function PayrollComponentsPage({ defaultTab = 'components' }: PayrollComp
           subtitle="Kelola katalog tunjangan/potongan dan struktur gaji pokok per pegawai."
           action={
             activeTab === 'components' && canCreate ? (
-              <Button variant="primary" onClick={() => openCompModal()}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Tambah Komponen
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'add-component',
+                    label: 'Tambah Komponen',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openCompModal(),
+                  },
+                ]}
+              />
             ) : activeTab === 'structures' && canUpdate ? (
-              <Button variant="primary" onClick={() => openStructModal()}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Atur Gaji Pegawai
-              </Button>
+              <ActionMenu
+                alwaysMenu
+                size="md"
+                triggerVariant="ghost"
+                items={[
+                  {
+                    key: 'manage-structure',
+                    label: 'Atur Gaji Pegawai',
+                    icon: <Plus className="h-4 w-4" aria-hidden="true" />,
+                    onClick: () => openStructModal(),
+                  },
+                ]}
+              />
             ) : undefined
           }
         />
@@ -676,28 +695,25 @@ export function PayrollComponentsPage({ defaultTab = 'components' }: PayrollComp
                           />
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-1">
-                            {canUpdate ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => openCompModal(item)}
-                                aria-label="Edit komponen"
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                            ) : null}
-                            {canDelete ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setDeletingComp(item)}
-                                aria-label="Hapus komponen"
-                              >
-                                <Trash2 className="h-4 w-4 text-danger" />
-                              </Button>
-                            ) : null}
-                          </div>
+                          <ActionMenu
+                            items={[
+                              {
+                                key: 'edit',
+                                label: 'Edit komponen',
+                                icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                                onClick: () => openCompModal(item),
+                                hidden: !canUpdate,
+                              },
+                              {
+                                key: 'delete',
+                                label: 'Hapus komponen',
+                                icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                variant: 'danger',
+                                onClick: () => setDeletingComp(item),
+                                hidden: !canDelete,
+                              },
+                            ]}
+                          />
                         </td>
                       </tr>
                     ))}
