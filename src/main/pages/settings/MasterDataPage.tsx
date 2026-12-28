@@ -626,9 +626,15 @@ export function MasterDataPage() {
               longitude={longitude}
               radiusMeters={radiusMeters}
               showRadius
-              onChange={(lat, lng) => {
+              onChange={(lat, lng, resolvedName) => {
                 setLatitude(lat);
                 setLongitude(lng);
+                if (resolvedName) {
+                  setExtra(resolvedName);
+                  if (!name.trim()) {
+                    setName(resolvedName.split(',')[0]?.trim() || resolvedName);
+                  }
+                }
               }}
             />
           ) : null}

@@ -5,6 +5,7 @@ All notable changes to `hr-frontend` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Menambahkan helper `src/main/lib/geolocation.ts` (`getRequiredBrowserPosition`, `reverseGeocodePosition`) dan `MapAttributionControl` (`Map by Upajiwa`), memperbarui `AttendanceLogPage.tsx` & `employeesAndAttendance.demo.ts` (auto-detect `WFO/WFA/WFH`, wajib GPS, loader status, hapus toggle & input lokasi manual), serta memperbarui `MapLocationPicker.tsx`, `MasterDataPage.tsx`, dan `LocationPreviewModal.tsx` (hapus input lat/lng, auto-isi nama lokasi/alamat, tombol Layar Penuh + popup penanda wilayah dengan tombol `->`). (SE-236)
 - Menambahkan komponen molekul `FormSection` (`src/main/components/molecules/FormSection.tsx`) sebagai accordion/panel collapsible dengan indikator jumlah field terisi, ikon `lucide-react`, dan animasi `motion`, serta menerapkannya untuk mengelompokkan form panjang di `EmployeeDetailPage.tsx`, `MyEmployeeProfilePage.tsx`, `SystemRulesPage.tsx`, dan `UserFormModal.tsx`. (SE-235)
 - Menambahkan komponen molekul `BottomSheet` (`src/main/components/molecules/BottomSheet.tsx`) sebagai sheet responsif dari bawah layar dengan `AnimatePresence` + `createPortal`, dan mengekstrak `EmployeePerformanceTab.tsx` (`src/main/features/employees/`) serta `UserPermanentDeleteModals.tsx` (`src/main/features/users/`) untuk modularitas. (SE-234)
 - Menambahkan `ActionMenu` (`src/main/components/molecules/ActionMenu.tsx`) untuk menu aksi three-dots pada tabel (≥ 2 aksi), `PageHeader`, dan halaman detail. (SE-230)

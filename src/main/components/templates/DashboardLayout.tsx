@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type Context, type ReactNode } from 'react';
 import { useI18n } from '../../config/i18n/context';
 import type { UserProfile } from '../../features/auth/auth.schema';
 import { NavbarSearchProvider } from '../../lib/navbar-search';
@@ -8,7 +8,13 @@ import { ConfirmDialog } from '../organisms/ConfirmDialog';
 import { Sidebar, resetSidebarState } from '../organisms/Sidebar';
 import { Topbar } from '../organisms/Topbar';
 
-const DashboardShellContext = createContext(false);
+const SHELL_CONTEXT_KEY = '__hrDashboardShellContext__';
+const globalScope = globalThis as typeof globalThis & {
+  [SHELL_CONTEXT_KEY]?: Context<boolean>;
+};
+const DashboardShellContext: Context<boolean> =
+  globalScope[SHELL_CONTEXT_KEY] ??
+  (globalScope[SHELL_CONTEXT_KEY] = createContext(false));
 
 interface DashboardLayoutProps {
   user: UserProfile | null;
