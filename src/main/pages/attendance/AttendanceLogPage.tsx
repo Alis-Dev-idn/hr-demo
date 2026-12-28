@@ -5,6 +5,7 @@ import { AsyncSelect, Badge, Button, Card, DatePicker, Input, Select, Skeleton, 
 import { loadEmployeeUserSelectOptions } from '../../lib/async-options';
 import { ActionMenu, AlertBanner, EmptyState, FormField, MapLocationPicker, PageHeader, Pagination, RejectReasonModal, SearchInput, Tabs } from '../../components/molecules';
 import { ApprovalHistoryModal, ConfirmDialog, LocationPreviewModal, Modal, ResponsiveFilterBar, type LocationPreviewData } from '../../components/organisms';
+import { AttendanceLogDetailModal } from '../../features/attendance/AttendanceLogDetailModal';
 import { useMobileFilterDraft } from '../../lib/use-mobile-filter-draft';
 import { DashboardLayout } from '../../components/templates';
 import { useI18n } from '../../config/i18n/context';
@@ -75,6 +76,7 @@ export function AttendanceLogPage() {
   const [wfaType, setWfaType] = useState<WfaType>('wfa');
   const [wfaDate, setWfaDate] = useState(() => toLocalDateString());
   const [wfaLocationName, setWfaLocationName] = useState('');
+  const [wfaAddress, setWfaAddress] = useState('');
   const [wfaLat, setWfaLat] = useState<number | null>(null);
   const [wfaLng, setWfaLng] = useState<number | null>(null);
   const [wfaReason, setWfaReason] = useState('');
@@ -120,6 +122,7 @@ export function AttendanceLogPage() {
   const [canApproveWfa, setCanApproveWfa] = useState(actorIsAdminOrSuper);
   const [approverPositionName, setApproverPositionName] = useState<string | null>(null);
   const [previewLocation, setPreviewLocation] = useState<LocationPreviewData | null>(null);
+  const [detailLog, setDetailLog] = useState<AttendanceLogDto | null>(null);
 
   const canCreate = hasPermission(user, PermissionSubMenuCode.MENU_LOG_ABSENSI, PermissionActionCode.CREATE);
   const canImportAttendance = hasPermission(user, PermissionSubMenuCode.MENU_LOG_ABSENSI, PermissionActionCode.IMPORT);
@@ -239,11 +242,14 @@ export function AttendanceLogPage() {
         approved?.type === 'wfa' || approved?.type === 'wfh' ? approved.type : 'wfo';
 
       let resolvedLocation: string;
+      let resolvedAddress: string | undefined;
       if (approved) {
         resolvedLocation = `${approved.type.toUpperCase()}: ${approved.locationName}`;
+        resolvedAddress = approved.address?.trim() || undefined;
       } else {
         setClockingLabel('Mendeteksi lokasi...');
         resolvedLocation = await reverseGeocodePosition(coords.latitude, coords.longitude);
+        resolvedAddress = resolvedLocation;
       }
 
       setClockingLabel(t.common.saving);
@@ -252,6 +258,7 @@ export function AttendanceLogPage() {
         latitude: coords.latitude,
         longitude: coords.longitude,
         location: resolvedLocation,
+        address: resolvedAddress,
         notes: notesInput.trim() || undefined,
       };
 
@@ -283,6 +290,7 @@ export function AttendanceLogPage() {
     setWfaType(defaultType);
     setWfaDate(toLocalDateString());
     setWfaLocationName('');
+    setWfaAddress('');
     setWfaLat(null);
     setWfaLng(null);
     setWfaReason('');
@@ -310,6 +318,7 @@ export function AttendanceLogPage() {
         date: wfaDate,
         type: wfaType,
         locationName: wfaLocationName.trim(),
+        address: wfaAddress.trim() || undefined,
         latitude: wfaLat,
         longitude: wfaLng,
         reason: wfaReason.trim(),
@@ -879,9 +888,7 @@ export function AttendanceLogPage() {
                       <th className="px-6 py-3.5">{t.attendance.colClockOut}</th>
                       <th className="px-6 py-3.5">{t.attendance.colDuration}</th>
                       <th className="px-6 py-3.5">{t.attendance.colStatus}</th>
-                      {actorIsAdminOrSuper && (canUpdate || canDelete) ? (
-                        <th className="px-6 py-3.5 text-right">{t.common.actions}</th>
-                      ) : null}
+                      <th className="px-6 py-3.5 text-right">{t.common.actions}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border bg-white">
@@ -923,41 +930,45 @@ export function AttendanceLogPage() {
                               ) : null}
                             </div>
                           </td>
-                          {actorIsAdminOrSuper && (canUpdate || canDelete) ? (
-                            <td className="px-6 py-4 text-right">
-                              {item.status !== 'not_logged' ? (
-                                <ActionMenu
-                                  items={[
-                                    {
-                                      key: 'edit',
-                                      label: t.common.edit,
-                                      icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
-                                      onClick: () => openLogModal(item),
-                                      hidden: !canUpdate,
-                                    },
-                                    {
-                                      key: 'delete',
-                                      label: t.common.delete,
-                                      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
-                                      variant: 'danger',
-                                      onClick: () => setDeletingLog(item),
-                                      hidden: !canDelete,
-                                    },
-                                  ]}
-                                />
-                              ) : canCreate ? (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => openLogModal(item)}
-                                  className="h-8 px-2.5 text-xs text-primary hover:bg-primary/10"
-                                >
-                                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Catat</span>
-                                </Button>
-                              ) : null}
-                            </td>
-                          ) : null}
+                          <td className="px-6 py-4 text-right">
+                            {item.status !== 'not_logged' ? (
+                              <ActionMenu
+                                items={[
+                                  {
+                                    key: 'detail',
+                                    label: 'Detail Lokasi',
+                                    icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+                                    onClick: () => setDetailLog(item),
+                                  },
+                                  {
+                                    key: 'edit',
+                                    label: t.common.edit,
+                                    icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+                                    onClick: () => openLogModal(item),
+                                    hidden: !(actorIsAdminOrSuper && canUpdate),
+                                  },
+                                  {
+                                    key: 'delete',
+                                    label: t.common.delete,
+                                    icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                                    variant: 'danger',
+                                    onClick: () => setDeletingLog(item),
+                                    hidden: !(actorIsAdminOrSuper && canDelete),
+                                  },
+                                ]}
+                              />
+                            ) : actorIsAdminOrSuper && canCreate ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => openLogModal(item)}
+                                className="h-8 px-2.5 text-xs text-primary hover:bg-primary/10"
+                              >
+                                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Catat</span>
+                              </Button>
+                            ) : null}
+                          </td>
                         </tr>
                       );
                     })}
@@ -1262,6 +1273,14 @@ export function AttendanceLogPage() {
               required
             />
           </FormField>
+          <FormField id="wfa-address" label="Alamat Lokasi">
+            <Input
+              id="wfa-address"
+              value={wfaAddress}
+              onChange={(e) => setWfaAddress(e.target.value)}
+              placeholder="Terisi otomatis dari peta atau isi alamat lengkap"
+            />
+          </FormField>
           <MapLocationPicker
             latitude={wfaLat}
             longitude={wfaLng}
@@ -1269,7 +1288,12 @@ export function AttendanceLogPage() {
               setWfaLat(lat);
               setWfaLng(lng);
               if (resolvedName) {
-                setWfaLocationName(resolvedName.slice(0, 150));
+                setWfaAddress(resolvedName.slice(0, 300));
+                if (!wfaLocationName.trim()) {
+                  setWfaLocationName(
+                    (resolvedName.split(',')[0]?.trim() || resolvedName).slice(0, 150)
+                  );
+                }
               }
             }}
           />
@@ -1423,6 +1447,13 @@ export function AttendanceLogPage() {
         isLoading={isDeleting}
         onConfirm={handleDeleteLog}
         onCancel={() => setDeletingLog(null)}
+      />
+
+      <AttendanceLogDetailModal
+        isOpen={Boolean(detailLog)}
+        log={detailLog}
+        onClose={() => setDetailLog(null)}
+        onPreviewLocation={setPreviewLocation}
       />
 
       <LocationPreviewModal
