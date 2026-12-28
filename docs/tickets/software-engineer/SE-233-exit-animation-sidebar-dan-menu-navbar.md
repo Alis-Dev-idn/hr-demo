@@ -15,10 +15,10 @@
 Menambahkan `AnimatePresence` + `motion` exit animation pada `Sidebar.tsx` (mobile drawer), `Topbar.tsx` (profile dropdown), dan `NotificationBell.tsx` (popover desktop & mobile bottom-sheet) sesuai `hr-frontend` `SE-231`.
 
 ## Referensi
-- Tiket `hr-frontend`: `../hr-frontend/docs/tickets/software-engineer/SE-231-exit-animation-sidebar-dan-menu-navbar.md`, `../hr-frontend/docs/tickets/software-engineer/SE-232-fix-portal-mobile-notification-bell.md`
+- Tiket `hr-frontend`: `../hr-frontend/docs/tickets/software-engineer/SE-231-exit-animation-sidebar-dan-menu-navbar.md`, `../hr-frontend/docs/tickets/software-engineer/SE-232-fix-portal-mobile-notification-bell.md`, `../hr-frontend/docs/tickets/software-engineer/SE-235-fix-exit-animation-mobile-sidebar.md`
 
 ## Checklist Pengerjaan
-- [ ] Update `Sidebar.tsx` mobile drawer dengan `AnimatePresence` & `SPRING_SHEET`.
+- [ ] Update `Sidebar.tsx` mobile drawer dengan `AnimatePresence` & `SPRING_SHEET` (jadikan `motion.div` backdrop dan `motion.aside` drawer sebagai direct children `<AnimatePresence>` dengan `key` unik agar exit animation tidak ter-unmount cepat).
 - [ ] Update `Topbar.tsx` profile dropdown dengan `AnimatePresence` & `SPRING_POPOVER`.
 - [ ] Update `NotificationBell.tsx` popover (`top-full mt-3`) & mobile bottom-sheet via `createPortal(..., document.body)` + `sheetRef` + `AnimatePresence`.
 - [ ] Verifikasi build, update `CHANGELOG.md`, dan hapus dari daftar TODO aktif di `.agent/memory/project.md`.
