@@ -18,7 +18,7 @@ Menambahkan `AnimatePresence` + `motion` exit animation pada `Sidebar.tsx` (mobi
 - Tiket `hr-frontend`: `../hr-frontend/docs/tickets/software-engineer/SE-231-exit-animation-sidebar-dan-menu-navbar.md`, `../hr-frontend/docs/tickets/software-engineer/SE-232-fix-portal-mobile-notification-bell.md`, `../hr-frontend/docs/tickets/software-engineer/SE-235-fix-exit-animation-mobile-sidebar.md`, `../hr-frontend/docs/tickets/software-engineer/SE-236-persistent-dashboard-shell-sidebar-exit.md`
 
 ## Checklist Pengerjaan
-- [ ] Update `Sidebar.tsx` mobile drawer dengan `AnimatePresence` & `SPRING_SHEET` (jadikan `motion.div` backdrop dan `motion.aside` drawer sebagai direct children `<AnimatePresence>` dengan `key` unik agar exit animation tidak ter-unmount cepat).
+- [ ] Update `Sidebar.tsx` mobile drawer dengan `AnimatePresence` & `SPRING_SHEET` (jadikan `motion.div` backdrop dan `motion.aside` drawer sebagai direct children `<AnimatePresence>` dengan `key` unik, dan pakai `x: 'calc(-100% - 1.5rem)'` agar margin `left-2.5` keluar penuh).
 - [ ] Pertahankan `DashboardShell` di `ProtectedRoute` (`RouteGuards.tsx` + `DashboardShellContext` passthrough di `DashboardLayout.tsx`) agar `Sidebar` tidak ikut ter-unmount saat navigasi menu.
 - [ ] Update `Topbar.tsx` profile dropdown dengan `AnimatePresence` & `SPRING_POPOVER`.
 - [ ] Update `NotificationBell.tsx` popover (`top-full mt-3`) & mobile bottom-sheet via `createPortal(..., document.body)` + `sheetRef` + `AnimatePresence`.
