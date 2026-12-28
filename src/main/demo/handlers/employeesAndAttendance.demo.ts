@@ -424,6 +424,9 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     const resolvedLocation = approvedWfa
       ? `${approvedWfa.type.toUpperCase()}: ${approvedWfa.locationName}`
       : body?.location ?? body?.locationName ?? fallbackCoord;
+    const resolvedAddress = approvedWfa
+      ? approvedWfa.address ?? body?.address ?? resolvedLocation
+      : body?.address ?? resolvedLocation;
     const log = {
       id: generateDemoId('att'),
       ownerId: null,
@@ -443,6 +446,10 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
       lateMinutes: 0,
       workMinutes: 0,
       locationName: resolvedLocation,
+      clockInLocation: resolvedLocation,
+      clockInAddress: resolvedAddress,
+      clockInLat: typeof body?.latitude === 'number' ? body.latitude : null,
+      clockInLng: typeof body?.longitude === 'number' ? body.longitude : null,
       notes: body?.notes ?? null,
       source: 'self',
       createdAt: nowTs,
@@ -461,7 +468,26 @@ export function registerEmployeesAndAttendanceDemoRoutes(): void {
     if (!log) {
       demoHttpError(400, 'NOT_CLOCKED_IN', 'Anda belum melakukan absen masuk hari ini.');
     }
+    const approvedWfa =
+      db.wfaRequests.find(
+        (r) => r.idUser === actor.idUser && r.date === todayStr && r.status === 'approved',
+      ) ?? null;
+    const fallbackCoord =
+      typeof body?.latitude === 'number' && typeof body?.longitude === 'number'
+        ? `${body.latitude.toFixed(6)}, ${body.longitude.toFixed(6)}`
+        : 'Kantor Pusat Jakarta';
+    const resolvedOutLoc = approvedWfa
+      ? `${approvedWfa.type.toUpperCase()}: ${approvedWfa.locationName}`
+      : body?.location ?? body?.locationName ?? fallbackCoord;
+    const resolvedOutAddr = approvedWfa
+      ? approvedWfa.address ?? body?.address ?? resolvedOutLoc
+      : body?.address ?? resolvedOutLoc;
+
     log.clockOutAt = nowTs;
+    log.clockOutLocation = resolvedOutLoc;
+    log.clockOutAddress = resolvedOutAddr;
+    log.clockOutLat = typeof body?.latitude === 'number' ? body.latitude : null;
+    log.clockOutLng = typeof body?.longitude === 'number' ? body.longitude : null;
     log.workMinutes = Math.max(1, Math.round((nowTs - Number(log.clockInAt || nowTs)) / 60000));
     if (body?.notes) log.notes = body.notes;
     log.updatedAt = nowTs;

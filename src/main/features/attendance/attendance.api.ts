@@ -55,6 +55,7 @@ export async function clockInApi(payload: {
   latitude?: number | null;
   longitude?: number | null;
   location?: string;
+  address?: string;
   notes?: string;
 }): Promise<AttendanceLogDto> {
   const res = await http.post('/attendance/clock-in', payload);
@@ -66,6 +67,7 @@ export async function clockOutApi(payload: {
   latitude?: number | null;
   longitude?: number | null;
   location?: string;
+  address?: string;
   notes?: string;
 }): Promise<AttendanceLogDto> {
   const res = await http.post('/attendance/clock-out', payload);
@@ -94,6 +96,7 @@ export async function createWfaRequestApi(payload: {
   date: string;
   type: WfaType;
   locationName: string;
+  address?: string;
   latitude: number;
   longitude: number;
   reason: string;
