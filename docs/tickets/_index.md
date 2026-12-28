@@ -4,6 +4,11 @@ Daftar seluruh tiket lintas peran.
 
 | ID | Judul | Peran | Jenis | Status | Prioritas | Induk | Update |
 |---|---|---|---|---|---|---|---|
+| [SE-234](software-engineer/SE-234-implementasi-bottom-tab-sheet-dan-modularitas.md) | [TODO Sinkronisasi] Mobile Bottom Tab Sheet, `PageHeader` 1-Baris, `BottomSheet` Reusable, & Refactor Modularitas | SE | design-change | open | P1 | - | 2026-12-28 |
+| [SE-233](software-engineer/SE-233-exit-animation-sidebar-dan-menu-navbar.md) | [TODO Sinkronisasi] Exit Animation pada `Sidebar` dan Menu Navbar (`Topbar`, `NotificationBell`) | SE | design-change | open | P1 | - | 2026-12-28 |
+| [SE-232](software-engineer/SE-232-pindah-filter-jenis-dokumen-ke-filterbar.md) | [TODO Sinkronisasi] Pindahkan Filter Jenis Dokumen ke Dalam `ResponsiveFilterBar` pada `EmployeeDocumentsPage` | SE | design-change | open | P2 | - | 2026-12-28 |
+| [SE-231](software-engineer/SE-231-infotooltip-ringkas-teks-dan-motion-ui.md) | [TODO Sinkronisasi] `InfoTooltip`, Penyederhanaan Teks Detail, Mobile Bottom-Sheet Exit Animation, & Motion UI | SE | design-change | open | P1 | - | 2026-12-28 |
+| [SE-230](software-engineer/SE-230-implementasi-menu-three-dots.md) | [TODO Sinkronisasi] Implementasi Menu Three Dots (`ActionMenu`) pada Tabel, PageHeader, dan Halaman Detail | SE | design-change | open | P1 | - | 2026-12-28 |
 | [SE-229](software-engineer/SE-229-fix-demo-self-attendance-permission.md) | Fix Self-Absen Tidak Muncul pada Role Supervisor & Pegawai di Mode Demo | SE | bug | done | P0 | - | 2026-12-18 |
 | [SE-228](software-engineer/SE-228-fix-slip-gaji-company-logo-url.md) | Fix Error `company.logos[0].url` pada Slip Gaji & Payroll Demo | SE | bug | done | P0 | SE-227 | 2026-12-18 |
 | [SE-227](software-engineer/SE-227-fix-company-logo-upload-and-label.md) | Fix Schema Upload Logo Perusahaan Demo & Ubah Label "Logo Perusahaan" | SE | bug | done | P0 | - | 2026-12-18 |
