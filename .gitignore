@@ -30,7 +30,7 @@ PROMPT_TEMPLATES.md
 sonar.txt
 
 # --- Dokumentasi & tiket (aktifkan bila docs/ hanya lokal) ---
-# docs/
+docs/
 
 # --- Output & artefak agent ---
 scratch/
